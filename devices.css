@@ -1,0 +1,87 @@
+/* The mockups use em units so typography, bezels and artwork scale together. */
+.land{position:relative;margin-top:var(--below);height:47vw;isolation:isolate}
+.land:after{content:"";position:absolute;bottom:-1px;left:0;width:100%;height:9vw;background:linear-gradient(transparent,var(--paper));pointer-events:none}
+.devices{position:absolute;top:0;left:50%;width:100em;margin-left:-50em;font-size:1vw}
+.device{position:absolute;width:25em;height:51em;text-align:left;background:#fff;color:#17171b;border:.72em solid #09090a;border-radius:4em;letter-spacing:-.028em;line-height:1.34;padding:.75em 1em;box-shadow:0 0 0 .09em #48454a,0 0 0 .16em #0a0a0a,0 0 0 .23em #b9b9b9,0 0 0 .31em #343031,0 0 0 .38em #151215,0 .6em 2em #13102744,inset 0 0 0 .08em #0002}
+.device:before,.device:after{content:"";position:absolute;width:.14em;background:linear-gradient(#666,#171614,#888);height:4.7em;top:11em;right:-1.18em;border-radius:0 .18em .18em 0}
+.device:after{right:auto;left:-1.18em;top:9em;height:3em;box-shadow:0 3.55em #222}
+.backphone{top:.4em;left:50%;margin-left:-12.5em;background:#f7f7f7;padding:.54em}
+.backphone div{border-radius:2.74em;background:#141217;overflow:hidden}
+.backphone img{width:94%;margin:.2em auto;transform:rotate(-10deg)}
+.frontphone{font-size:1.39em;top:4.78em;left:50%;margin-left:-12.5em;background:#fff;color:#17171b}
+.tryPhone{position:absolute;top:0;left:32.5%;width:35%;bottom:6vw;border-radius:20% 20% 0 0;z-index:1}
+.system{display:grid;grid-template-columns:1fr 1.5fr 1fr;align-items:center;text-align:center}
+.system b{background:currentColor;justify-self:center;width:6.7em;height:1.88em;border-radius:8em}
+.system span{font-size:.86em}
+.system span:last-child{display:flex;gap:.28em;justify-content:center}
+.device .system{margin-bottom:1.57em}
+.mockLocation{font-size:.83em}
+.mockLocation span{opacity:.65}
+.mockLocation .ic{margin-left:1.38em;width:1.52em;height:1.52em}
+.mockFind{gap:.45em;margin:1em auto 1.44em}
+.mockFind div{border-radius:3em;flex:1;display:flex;gap:.6em;align-items:center;padding:1.35em 1.4em;background:#f6f6f6;color:#888;font-size:.65em}
+.mockFind div .ic{width:1.9em;height:1.9em}
+.mockFind>span{background:#161617;color:white;border-radius:50%;display:grid;place-items:center;width:2.94em;height:2.94em}
+.mockLabel{font-size:.86em}.mockLabel small{opacity:.65}
+.poster{background:url(img/events.webp) center top /100% auto no-repeat;aspect-ratio:2;position:relative}
+.poster.picnic{background-position:center bottom}
+.poster.concert{background-image:url(img/crowd.jpg);background-size:cover;background-position:center}
+.poster.football{background-image:url(img/meadow.webp);background-size:cover;background-position:bottom}
+.device .poster{border-radius:1.6em;margin:.7em 0 1em}
+.mockSave{position:absolute;top:.75em;right:.7em;background:#111;color:white;border-radius:50%;padding:.6em}
+.mockSave .ic{width:1.12em;height:1.12em}
+.mockTitle{font-size:1.16em;font-weight:600}
+.mockList{margin:1em 0;padding-top:1em;border-top:1px solid #9994;display:flex;align-items:center;gap:.6em;font-size:.91em}
+.mockList .avatar{width:2.8em}
+.mockMuted{font-size:.84em;opacity:.7;display:block;margin-top:.25em}
+.mockList strong,.row strong{margin-left:auto}
+.float{position:absolute;border-radius:1.8em;background:linear-gradient(135deg,#1a1a20,#121215);text-align:left;padding:1.3em 1.45em;box-shadow:0 .8em 2.6em #10101844}
+.float .row{gap:.62em}
+.float .avatar{width:2.15em}
+.avatar{border-radius:50%;object-fit:cover;aspect-ratio:1;flex-shrink:0}
+.float small{font-size:.7em;color:#ddd}
+.float strong{font-size:1.13em;font-weight:400}
+.chart{top:28.5em;left:23.8em;font-size:.958em;width:26.8em}
+.chart img{filter:grayscale(1)}
+.chart small{padding:.6em 1em;border-radius:5em;background:#ffffff10}
+.wave{display:flex;align-items:center;justify-content:space-between;height:4em;margin:.85em auto 0}
+.wave i{background:currentColor;width:.2em;border-radius:1em}
+.chart .wave i:nth-child(n+36){opacity:.21}
+.alerts{left:57em;top:36em;width:21em;background:#fffc;backdrop-filter:blur(16px);color:#1b1b1c}
+.alerts small{display:block;color:#777;margin-top:.22em;font-size:.85em}
+.alerts .avatar{width:3.1em}.alerts strong{color:#288c5d}
+.sample{margin:2vw auto;width:min(19vw,380px);height:min(19vw,380px);position:relative;border-radius:50%;background:#fff1f5;overflow:hidden}
+.sample img:not(.avatar){object-fit:contain;width:80%;margin:7% auto}
+.sample .device{font-size:min(.47vw,9px);top:13%;left:20%;transform:rotate(6deg)}
+.sample .device:has(.barcode){transform:rotate(-6deg)}
+.barcode{background:repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 3px,#111 3px 6px,transparent 6px 7px,#111 7px 9px,transparent 9px 12px);height:4em;width:75%;margin:1em auto}
+.pair .device{font-size:min(1vw,24px);top:43%;left:50%;margin-left:-12.5em;transform:rotate(-8deg)}
+.bill,.miniReceipt{position:absolute;top:46%;left:9%;width:82%;background:white;box-shadow:0 .6em 2em #3331;padding:1.55em;font-size:clamp(.88rem,1.1vw,1.6rem);border-radius:1.4em}
+.bill .wave{color:var(--pink);margin:1em 0}
+.bill .wave i:nth-child(n+16){color:#e9e9e9}
+.miniReceipt{top:39%;color:#171717;text-align:center;border-radius:2em}
+.miniReceipt b,.mockButton{display:block;margin:1.5em 0;padding:1em;border-radius:5em;background:var(--pink);color:white;text-align:center}
+.trio{position:relative;height:27em;width:68em;font-size:1vw;margin:5vw auto 0}
+.trio .device{top:4em}
+.trio .messages{left:1.5em;transform:rotate(-11deg)}
+.trio .split{right:1.5em;transform:rotate(11deg)}
+.trio .profile{left:21.5em;top:.4em;text-align:center}
+.profile .avatar{width:8em;border:solid .18em var(--pink);padding:.25em;margin:1.4em auto .8em}
+.bubble{background:var(--pink);color:white;padding:.89em 1.2em;border-radius:1.4em 1.4em 0 1.4em;margin:1.8em 0 1em 3em}
+@media(min-aspect-ratio: 16/10) and (min-width:1001px){
+  .devices{font-size:.93vw}.land{height:42vw}
+}
+@media(max-width:1000px){
+  .devices{font-size:1.17vw}.land{height:54vw}.tryPhone{left:29%;width:42%}
+  .alerts{left:54em}.chart{left:25em}
+}
+@media(max-width:760px){
+  .devices{font-size:1.98vw}.land{height:91vw}
+  .tryPhone{left:15%;width:70%}
+  .chart{left:28.4em}.alerts{left:52.5em;top:35em}
+  .sample{width:54vw;height:54vw;margin:5vw auto}.sample .device{font-size:1.3vw}
+  .pair .device{font-size:clamp(11px,3vw,14px)}
+  .bill,.miniReceipt{font-size:clamp(.9rem,3.7vw,1.05rem)}
+  .trio{width:68em;font-size:1.52vw;margin:12vw -6vw 0}
+}
+

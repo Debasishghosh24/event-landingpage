@@ -1,0 +1,183 @@
+/* Full-viewport responsive app UI across mobile and laptop. */
+#booking{--inset:clamp(20px,4vw,40px);--line:#efeff1;--muted:#77777d;color:#141414;background:#fff;overflow:hidden;width:100%;height:100dvh;max-height:100dvh;max-width:100%;font-size:1rem;letter-spacing:-.026em;text-align:left;border-radius:0}
+#booking::backdrop{background:#fff}
+.shell{position:relative;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;padding-top:env(safe-area-inset-top)}
+.shell>.system,.shell:after{display:none}
+.exit{position:absolute;top:calc(12px + env(safe-area-inset-top));right:16px;width:40px;height:40px;border-radius:50%;background:#f5f5f7;box-shadow:none;z-index:3}
+.exit:hover{background:#ebebef}
+#view{display:flex;flex-direction:column;min-height:0;flex:1;outline:none}
+#booking h2,#booking h3{color:inherit;letter-spacing:-.04em;line-height:1.2;font-size:1.16rem;margin:0}
+#booking p,#booking small{font-size:.875rem;line-height:1.48;color:var(--muted);font-weight:400;letter-spacing:-.025em}
+#booking small{display:block;font-size:.8rem}
+#booking .fine{font-size:.83rem;line-height:1.48;text-align:center;color:#67676d;margin:14px auto;max-width:36ch}
+#booking .avatar{width:40px}
+#booking button{flex-shrink:0}
+#booking button:enabled:active{transform:scale(.978)}
+#booking button:focus-visible{outline-offset:-3px}
+.appHead,.location,.bottom,.searchRow,.dock{flex-shrink:0}
+.appHead{min-height:57px;display:grid;grid-template-columns:44px 1fr 44px;padding:4px 13px;align-items:center;text-align:center}
+.appHead h2{font-size:1.08rem!important}
+.iconBtn,.filterBtn,.saveBtn,.chip,.primary,.addCard,.option{display:flex;justify-content:center;align-items:center}
+.iconBtn,.saveBtn{border-radius:50%;height:40px;width:40px}
+.iconBtn:hover,.option:hover,.person:hover,.eventLine:hover,.method:hover,.addCard:hover{background:#f6f6f7}
+.saveBtn[aria-pressed="true"],#booking .pinkText{color:var(--pink)}
+.scroll{overflow:auto;overscroll-behavior:contain;scrollbar-width:none;padding:4px var(--inset) 16px;flex:1;min-height:0}
+.scroll::-webkit-scrollbar,.selectedPeople::-webkit-scrollbar{display:none}
+.bottom{padding:10px var(--inset) 2px;box-shadow:0 -6px 12px #fff;background:#fff}
+.primary{width:100%;min-height:54px;background:#151515;color:white;font-weight:600;border-radius:40px}
+.primary.accent{background:var(--pink)}
+.primary.light{background:#f5f5f6;color:#18181a}
+.primary+.primary{margin-top:9px}
+.primary:enabled:hover,.chip:hover{filter:brightness(1.14)}
+.textBtn{font-size:.885rem;color:var(--muted);padding:.5em .2em}
+.textBtn:hover{color:var(--pink)}
+.location,.searchRow,.infoRow,.host,.quantity,.buyRow,.selectedPeople,.person,.receiptRow,.ticketLine,.method,.terms{display:flex;align-items:center;gap:10px}
+.location{margin:12px var(--inset) 14px;justify-content:space-between}
+.location span{display:flex;margin-right:-10px}
+.searchRow{margin:0 var(--inset) 12px;gap:9px}
+.searchBox{display:flex;align-items:center;background:#f7f7f8;border-radius:60px;min-height:50px;padding:0 16px;gap:10px;flex:1;color:#69696c;min-width:0}
+.searchBox:focus-within{box-shadow:0 0 0 1.5px #a8a8a8}
+.searchBox input{width:100%;min-width:0;outline:none;color:#121214}
+.filterBtn{width:50px;height:50px;border-radius:50%;color:white;background:#151516}
+.filterBtn[aria-pressed="true"]{background:var(--pink)}
+.sectionTitle,.eventLine,.option,.summaryRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sectionTitle{font-size:1rem;font-weight:600;margin:0 0 9px;min-height:33px}
+.sectionTitle .textBtn{font-weight:400}
+.eventCard{position:relative;margin-bottom:21px;isolation:isolate}
+.eventCard>button:first-child{display:block;width:100%;color:#121214;font-size:.95rem;text-align:left}
+.eventCard .poster{border-radius:26px;aspect-ratio:1.13;background-size:auto 200%;background-position:center top}
+.eventCard .poster.picnic{background-position:center bottom}
+.eventCard .poster.football,.eventCard .poster.concert,.ticketLine .poster.football,.ticketLine .poster.concert{background-size:cover;background-position:center}
+.eventCard .saveBtn,.trend,.evLabel{position:absolute;background:#fffffff5;box-shadow:0 3px 15px #0001}
+.eventCard .saveBtn{top:12px;right:12px}
+.trend,.evLabel,.dateChip{display:flex;align-items:center}
+.trend{top:14px;left:13px;border-radius:40px;font-size:.75rem;padding:6px 10px 6px 12px;gap:0}
+#booking .trend .avatar{width:21px;margin-left:-7px;border:1px solid white}
+.trend img:last-child{margin-right:5px}
+.evLabel{bottom:11px;left:10px;right:10px;gap:10px;border-radius:34px;padding:7px 14px 7px 8px}
+.dateChip{background:#141415;color:#fff;font-size:.76rem;border-radius:50%;width:46px;height:46px;line-height:1.15;justify-content:center;text-align:center;padding:0 10px;flex-shrink:0}
+.evLabel strong{margin-left:auto}
+.eventLine,.option,.ticketLine{width:100%;text-align:left;border-bottom:1px solid var(--line);padding:16px 0}
+.eventLine span:last-child,.billTitle>div:last-child{text-align:right;flex-shrink:0}
+.eventLine b,.billTitle b{display:block;max-width:20ch;font-size:1rem;letter-spacing:-.04em;line-height:1.25}
+.eventLine small,.billTitle small{margin-top:5px}
+.dock{margin:auto 12px 0;display:grid;grid-template-columns:repeat(5,1fr);background:#1c1c1e;color:#a8a8ac;border-radius:55px;padding:8px}
+.dock button{display:grid;place-items:center;gap:4px;font-size:.75rem;align-content:center;min-height:48px}
+.dock button[aria-current=page],.dock button:hover{color:#fff}
+.dock .ic{width:20px;height:20px}
+.dock .quick{justify-self:center;align-self:center;width:50px;min-height:50px;border-radius:50%;background:linear-gradient(140deg,#8153ff,#ff4e72 54%,#ffbc68);box-shadow:inset 0 0 0 1px #fff6,0 0 0 4px #1c1c1e;margin-top:-21px}
+.quick img{width:30px;filter:brightness(0) invert(1)}
+#booking .poster{border-radius:22px}
+#booking .poster+h3{margin:15px 0 6px}
+.details p{margin-bottom:14px}
+.infoRow{font-size:.86rem;margin:10px 0}
+.infoRow b{margin-left:auto;font-size:.8rem}
+.host{margin:14px 0 6px;padding:14px 0;border-block:1px solid var(--line);font-size:.94rem}
+.chip{font-size:.84rem;background:#161616;color:#fff;margin-left:auto;border-radius:50px;padding:10px 17px}
+.quantity{padding:10px 0;gap:8px}
+.quantity div{margin-right:auto}
+.quantity strong,.buyRow strong{display:block;font-size:1.24rem;letter-spacing:-.045em}
+.quantity b{width:1.6em;text-align:center}
+.quantity button{background:#f7f7f8}
+.buyRow{justify-content:space-between}
+.buyRow .primary{width:62%}
+#sheet{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:flex-end;background:#1112;backdrop-filter:blur(3px)}
+.drawer{position:relative;padding:29px var(--inset) max(26px,env(safe-area-inset-bottom));border-radius:30px 30px 0 0;background:white;max-height:94%;overflow:auto;box-shadow:0 -8px 28px #0001;text-align:center}
+.drawer>.iconBtn{position:absolute;right:12px;top:13px;background:#f8f8f8;width:34px;height:34px}
+#booking .drawer h3{margin:0 auto 22px;font-size:1.18rem;max-width:80%}
+.drawer p{margin-bottom:18px}
+.drawer>.eventLine{display:flex}
+.selectedPeople{overflow:auto;gap:18px;min-height:74px;margin-bottom:12px;scrollbar-width:none}
+#booking .picked .avatar{width:49px;margin:0 auto 5px}
+.picked{position:relative}
+.picked:after{content:'×';position:absolute;top:0;right:-3px;color:white;background:var(--pink);border-radius:50%;font-size:.8rem;line-height:17px;width:17px}
+.contacts{margin:10px 0}
+.person{width:100%;font-size:.97rem;text-align:left;padding:9px 2px;border-radius:12px}
+.person i,.method i{display:grid;place-items:center;flex-shrink:0;width:20px;height:20px;background:white;border:1px solid #ddd;border-radius:5px;color:white;margin-left:auto}
+.person i .ic{width:14px;height:14px;stroke-width:3}
+.person[aria-pressed=true] i{background:var(--pink);border-color:var(--pink)}
+.billTitle{gap:16px;padding:14px 0 20px;margin-bottom:11px;border-bottom:1px solid var(--line)}
+.share{padding:16px 0;border-bottom:1px solid var(--line)}
+.share .row{gap:9px}
+.shareRange{display:block;position:relative;margin:7px 0}
+.shareRange .wave{margin:0;height:51px}
+.shareRange .wave i{width:2px;background:#ededf0}
+.shareRange .wave .active{background:#161619}
+.shareRange input{position:absolute;bottom:-11px;width:100%;height:65px;background:transparent;appearance:none;margin:0;cursor:ew-resize;touch-action:pan-y}
+.shareRange input::-webkit-slider-runnable-track{height:1px;background:#ccc;margin-top:47px}
+.shareRange input::-webkit-slider-thumb{appearance:none;width:21px;height:12px;border-radius:10px;background:#181818;box-shadow:0 0 0 2px white;margin-top:-5px}
+.shareRange input::-moz-range-thumb{background:#181818;width:20px;height:12px;border-radius:9px}
+.payArt{margin:9px auto 18px;max-width:87%}
+.drawer .payArt{width:60%;margin-bottom:8px}
+.drawer:has(.payArt){display:flex;flex-direction:column}
+.drawer .payArt{order:-1}
+#booking .drawer:has(.payArt) h3{margin-bottom:8px}
+.group{border-bottom:1px solid var(--line);padding:11px 0}
+.summaryRow{font-size:.9rem;padding:7px 0}
+.summaryRow span{color:var(--muted);flex-shrink:0}
+.summaryRow b{text-align:right}
+.terms{margin-top:20px;cursor:pointer;justify-content:space-between;font-size:.95rem;flex-direction:row-reverse}
+.terms input{position:relative;appearance:none;background:#ccc;border-radius:44px;width:44px;height:26px;cursor:pointer}
+.terms input:checked{background:var(--pink)}
+.terms input:before{content:"";background:white;border-radius:50%;width:20px;height:20px;position:absolute;top:3px;left:3px}
+.terms input:checked:before{left:21px}
+.method,.addCard{min-height:64px;padding:10px 12px;border-radius:17px;width:100%;margin:7px 0;border:1px solid var(--line)}
+.method[aria-pressed=true]{border-color:var(--pink)}
+.method i{border-radius:50%}
+.method[aria-pressed=true] i{background:var(--pink);box-shadow:inset 0 0 0 4px white;border-color:var(--pink)}
+.brand{font-weight:700;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:white;background:#db0a62;font-size:1.16rem}
+.m1{background:#fb7f1e}.m2{background:#f2d842;color:#0c537b}.m3{background:#101010;color:#ff691e;letter-spacing:-.25em;padding-right:5px}.m4{background:#1540ad;font-style:italic}
+.addCard{gap:6px;border-style:dashed}
+.cardFace{background:radial-gradient(circle at 85% 35%,#ff531c 0,#ff4c14 35%,transparent 70%),linear-gradient(35deg,#ff0c64,#ffe1e9 48%,#ecf2ff);border-radius:22px;aspect-ratio:1.78;display:flex;justify-content:space-between;flex-direction:column;color:#fff;padding:21px;font-size:.93rem}
+.cardFace img{width:34px}
+.cardFace b{display:block;margin-bottom:10px;font-size:1.06rem;letter-spacing:.03em}
+.cardField{display:block;color:#343438;font-size:.88rem;margin:14px 0;width:100%;min-width:0}
+.row>.cardField{width:47%}
+.cardField input,.cardField select{width:100%;height:46px;padding:0 12px;border:1px solid #ddd;border-radius:12px;margin-top:7px;color:#171719;font-size:1rem}
+.receiptRow{padding-top:12px;font-size:.93rem}
+.receiptRow small{margin-top:4px}
+.receiptCode{border-top:2px dashed #efeff0;padding-top:18px;margin:19px auto 0;text-align:center}
+.receiptCode small{letter-spacing:.24em!important}
+.ticketLine .poster{width:24%;aspect-ratio:1.25;background-size:auto 200%;border-radius:10px!important;flex-shrink:0}
+.ticketLine .ic{margin-left:auto}
+.accountPage,.empty{text-align:center;padding:48px 8px}
+.empty{display:grid;justify-items:center;gap:14px;color:var(--muted)}
+.empty .ic{width:42px;height:42px}
+#booking .accountPage .avatar{width:100px;margin:0 auto 18px}
+.accountPage p{margin-top:8px}
+.option+.primary{margin-top:30px}
+@media(max-height:780px){
+  .appHead{min-height:48px}.primary{min-height:48px}.bottom{padding-top:6px}
+  .details .poster,.receiptPage .poster{aspect-ratio:2.55}
+  .details .host{padding:9px 0;margin-top:10px}.quantity{padding:6px 0}
+  .payArt{max-width:69%}.method,.addCard{min-height:55px;margin:5px 0}
+  .person{padding:6px 0}.location{margin-block:6px 9px}
+  .eventCard .poster{aspect-ratio:1.35}.shell:after{margin-block:6px}
+}
+@media(min-width:760px){
+  .appHead,.location,.searchRow,.scroll,.bottom{width:100%;max-width:760px;margin-inline:auto}
+  .location,.appHead{padding-right:56px}
+  .eventCard .poster{aspect-ratio:2;background-size:100% auto}
+  .details .poster,.receiptPage .poster{aspect-ratio:2;max-height:320px;width:100%}
+  .dock{width:100%;max-width:440px;margin:8px auto 14px}
+  .bottom{padding-bottom:20px;box-shadow:none;border-top:1px solid var(--line)}
+  #sheet{justify-content:center;align-items:center;padding:24px}
+  .drawer{width:min(480px,92vw);border-radius:28px;max-height:88dvh;box-shadow:0 20px 60px #0002}
+}
+@media(max-width:560px){
+  #booking{--inset:5vw}
+  .appHead{padding-right:54px;grid-template-columns:44px 1fr 44px}
+  .exit{right:9px;top:calc(7px + env(safe-area-inset-top));width:37px;height:37px;background:#f7f7f8}
+  .location{padding-right:46px;min-height:42px;margin-block:6px 16px}
+  .location span{margin-right:0}
+  .shell:has(#sheet:not([hidden]))+.exit{visibility:hidden}
+  .primary{min-height:52px}
+}
+@media(max-width:370px){
+  #booking{--inset:14px}
+  .evLabel{padding:6px 11px;gap:5px;font-size:.84rem}
+  .dateChip{width:38px;height:38px;font-size:.69rem}
+  .appHead h2{font-size:.95rem!important}.dock button{font-size:.69rem}
+  .infoRow{font-size:.78rem}.infoRow b{font-size:.72rem}
+}
+

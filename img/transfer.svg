@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 220" fill="none">
+<defs>
+<linearGradient id="chrome" x2=".9" y2="1"><stop stop-color="#070708"/><stop offset=".12" stop-color="#fff"/><stop offset=".18" stop-color="#555664"/><stop offset=".35" stop-color="#070708"/><stop offset=".5" stop-color="#e1dfe4"/><stop offset=".63" stop-color="#48414d"/><stop offset=".74" stop-color="#14121b"/><stop offset=".9" stop-color="#565662"/><stop offset="1" stop-color="#f9faff"/></linearGradient>
+<linearGradient id="glass" x1=".85" y1="0" x2=".5" y2=".91"><stop stop-color="#131217"/><stop offset=".34" stop-color="#35303e"/><stop offset=".72" stop-color="#111018"/><stop offset="1"/></linearGradient>
+<linearGradient id="pink" x2=".4" y2="1"><stop stop-color="#ffdeea"/><stop offset=".37" stop-color="#ff5097"/><stop offset=".79" stop-color="#ee0052"/><stop offset="1" stop-color="#95004c"/></linearGradient>
+<linearGradient id="light" x1=".86" x2="0" y2="1"><stop stop-color="#beb8c5"/><stop offset=".45" stop-color="white"/><stop offset=".76" stop-color="#ebe2e7"/><stop offset="1" stop-color="#ff76a1"/></linearGradient>
+<filter id="blur" x="-40%" y="-100%" width="200%" height="400%"><feGaussianBlur stdDeviation="8"/></filter>
+<g id="phone">
+<rect x="-42" y="-78" width="84" height="162" rx="15" fill="url(#chrome)" stroke="#222129"/>
+<rect x="-42" y="-81" width="84" height="158" rx="14" fill="#161318" stroke="url(#chrome)" stroke-width="2"/>
+<rect x="-38" y="-77" width="76" height="150" rx="11" fill="currentColor"/>
+<rect x="-11" y="-73" width="22" height="5" rx="3" fill="#070707"/>
+<rect x="-14" y="67" width="28" height="2" rx="1" fill="#777"/>
+<rect x="-32" y="-50" width="64" height="42" rx="6" fill="url(#pink)"/>
+<circle cx="16" cy="-19" r="5" fill="white" opacity=".65"/><circle cx="22" cy="-19" r="5" fill="white" opacity=".6"/>
+</g></defs>
+<ellipse cx="195" cy="187" rx="124" ry="8" fill="#461130" opacity=".21" filter="url(#blur)"/>
+<path d="M36 152C-20 6 165 69 245 111S390 48 329 33" stroke="url(#chrome)" stroke-width="6"/>
+<path d="M52 110Q38 9 160 79T297 64" stroke="url(#pink)" stroke-width="3"/>
+<g transform="matrix(.84 -.44 .86 .63 144 99)">
+<use href="#phone"/><rect x="-38" y="-77" width="76" height="150" rx="11" fill="url(#light)"/><rect x="-11" y="-73" width="22" height="5" rx="3" fill="#111"/>
+<rect x="-32" y="-52" width="64" height="42" rx="6" fill="url(#pink)"/>
+<path d="M-12-30h24m-9-9 9 9-9 9" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="matrix(.89 .38 -.84 .86 234 110)">
+<use href="#phone"/><rect x="-38" y="-77" width="76" height="150" rx="11" fill="url(#glass)"/>
+<rect x="-12" y="-73" width="24" height="5" rx="3" fill="#090808"/>
+<circle r="30" fill="#ff0075" opacity=".66" filter="url(#blur)"/>
+<circle r="23" fill="url(#pink)" stroke="#ff95d7" stroke-width="2"/>
+<path d="M-10-1l6 7 14-15" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="-25" y="48" width="50" height="10" rx="5" fill="url(#pink)"/>
+</g>
+<path d="M82 180C97 124 126 121 168 150S301 243 354 89" stroke="url(#chrome)" stroke-width="7"/>
+<path d="M81 185Q58 75 195 163T336 119" stroke="url(#pink)" stroke-width="2.5"/>
+<g fill="url(#pink)"><circle cx="56" cy="59" r="10"/><circle cx="303" cy="172" r="9"/><circle cx="100" cy="113" r="5"/>
+<path d="M310 10q-3 31-31 33 27 3 30 32 2-28 33-32-28-1-32-33"/><path d="M48 133q0 19-19 20 18 0 19 20 2-19 20-20-19-1-20-20"/></g></svg>
