@@ -222,7 +222,7 @@ function show(name,mode='forward'){
   }else if(mode==='forward') historyStack.push({name:state.page,scroll});
   closeSheet();
   state.page = name;
-  const deskPages = {home:desktopDiscover,zone:desktopZone,live:desktopLive,hostEvent:desktopHost,saved:desktopSaved,tickets:desktopTickets,profile:desktopProfile};
+  const deskPages = {home:desktopDiscover,zone:desktopZone,live:desktopLive,hostEvent:desktopHost,saved:desktopSaved,tickets:desktopTickets,profile:desktopProfile,details:desktopDetails};
   const useDesk = typeof isDesktop === 'function' && isDesktop() && deskPages[name];
   booking.classList.toggle('isDesk', Boolean(useDesk));
   view.innerHTML = useDesk ? deskPages[name]() : pages[name]();

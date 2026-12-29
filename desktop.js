@@ -239,6 +239,36 @@ function desktopProfile(){
   `, 'dScroll');
 }
 
+function desktopDetails(){
+  const ev = current(), sv = isSaved(state.event);
+  return DesktopNavbar() + content(`
+    <button class="dBackBtn" data-action="back">${icon('back')} Back</button>
+    <div class="dDetails">
+      <div class="dDetMain">
+        <div class="dCardMedia">${photo(ev)}<span class="dCardCat">${ev.category}</span>
+          <button class="dCardPin" data-action="save" data-id="${state.event}" aria-pressed="${sv}">${icon('save',sv)}</button></div>
+        <h1>${ev.title}</h1>
+        <p>${ev.text}</p>
+        <div class="dCardInfo">
+          <span>${icon('calendar')} ${ev.date} · ${ev.time} · ${ev.going || 12} Going</span>
+          <span>${icon('pin')} ${ev.location}</span>
+        </div>
+        <div class="host">${avatar(ev.face)}<div><small>Organizer</small>${ev.host}</div>${act('host','Message','chip')}</div>
+      </div>
+      <aside class="dDetSide">
+        <h3>Select Tickets</h3>
+        ${['General Ticket','VIP Ticket'].map((title,i)=>`<div class="quantity"><div><small>${title}</small>
+          <strong>${money(i ? ev.vip : ev.price)}</strong></div>
+          ${ico('minus','minus','Remove '+title,`data-id="${i}"`)}
+          <b id="qty${i}">${state.qty[i]}</b>
+          ${ico('plus','plus','Add '+title,`data-id="${i}"`)}</div>`).join('')}
+        <div class="buyRow"><div aria-live="polite"><strong id="price">${money(total())}</strong>
+          <small>Total amount</small></div>${act('buy','Buy ticket','primary accent')}</div>
+      </aside>
+    </div>
+  `, 'dScroll');
+}
+
 const hashMap = { '#/discover':'home', '#/my-zone':'zone', '#/live-events':'live', '#/host-event':'hostEvent', '#/saved':'saved', '#/tickets':'tickets', '#/profile':'profile' };
 const revHash = { home:'#/discover', zone:'#/my-zone', live:'#/live-events', hostEvent:'#/host-event', saved:'#/saved', tickets:'#/tickets', profile:'#/profile' };
 if(Array.isArray(data.hosted)) data.hosted.forEach(ev => { if(!listings.some(x => x.title===ev.title && x.date===ev.date)) listings.unshift(ev); });

@@ -176,6 +176,16 @@
   .dEmpty .ic{width:44px;height:44px;color:var(--pink)}
   .dEmpty h3,#booking .dEmpty h3{font-size:1.25rem;margin:0}
   .dEmpty p{max-width:38ch}
+  /* Desktop Event Details (2-column) */
+  .dBackBtn{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600;color:var(--soft);margin-bottom:18px}
+  .dBackBtn:hover{color:var(--ink)}
+  .dDetails{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:start}
+  .dDetMain{background:#fff;border:1px solid #ececef;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:16px}
+  .dDetMain .poster{aspect-ratio:16/9;border-radius:18px!important;background-size:cover;background-position:center}
+  .dDetMain h1,#booking .dDetMain h1{font-size:clamp(1.6rem,2.2vw,2.1rem);margin:0}
+  .dDetSide{background:#fff;border:1px solid #ececef;border-radius:24px;padding:24px;position:sticky;top:92px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #13131508}
+  .dDetSide .buyRow{margin-top:8px;padding-top:14px;border-top:1px solid var(--line)}
+  @media(max-width:900px){.dDetails{grid-template-columns:1fr}}
 }
 @media(prefers-reduced-motion:reduce){
   .dCard,.dCardMedia .poster,.dCardPin,.dPrefRow input:before{transition:none!important}
