@@ -114,7 +114,44 @@ dialog{border:none;color:inherit;padding:0}
 dialog::backdrop{background:#13142173;backdrop-filter:blur(10px)}
 #notice{border-radius:1.8rem;padding:2.1rem;width:min(90%,410px)}
 #notice p{margin:1em auto 1.5em;font-size:1rem}
-#features,#story,.steps{scroll-margin-top:32px}
+#features,#story,.steps,#savedEvents,#myTickets{scroll-margin-top:32px}
+.steps,#features,#story,#savedEvents,#myTickets{padding-bottom:14vw}
+.savedTabs{display:inline-flex;background:#eeeeef;padding:5px;border-radius:99px;gap:4px;margin-bottom:max(24px,2.5vw)}
+.savedTabs button{padding:.68em 1.5em;border-radius:99px;font-size:clamp(.88rem,1vw,1.15rem);color:var(--soft);font-weight:600}
+.savedTabs button.active{background:#fff;color:var(--ink);box-shadow:0 2px 10px #0001}
+.savedGrid{grid-template-columns:repeat(2,1fr);text-align:left}
+.savedCard{display:flex;flex-direction:column;gap:1.1em;box-shadow:0 8px 30px #00000008;transition:transform .25s,box-shadow .25s}
+.savedCard:hover{transform:translateY(-3px);box-shadow:0 14px 36px #00000012}
+.savedMedia{position:relative}
+.savedMedia .poster{height:clamp(180px,16vw,250px);border-radius:1.1vw}
+.savedPin{position:absolute;top:.8em;right:.8em;width:2.5em;height:2.5em;border-radius:50%;background:#ffffffeb;backdrop-filter:blur(8px);display:grid;place-items:center;color:var(--ink);box-shadow:0 4px 14px #0002}
+.savedPin[aria-pressed="true"]{color:var(--pink)}
+.savedCat{position:absolute;left:.8em;bottom:.8em;background:#111113cc;backdrop-filter:blur(8px);color:#fff;font-size:.78em;padding:.38em .85em;border-radius:99px}
+.savedMeta{display:flex;flex-direction:column;gap:.45em}
+.savedMeta h3{margin:0}
+.savedInfo{display:flex;flex-wrap:wrap;gap:.5em 1.2em;color:var(--soft);font-size:.9em}
+.savedInfo span{display:inline-flex;align-items:center;gap:.35em}
+.savedFoot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:.8em;border-top:1px solid #f0f0f2}
+.savedFoot strong{font-size:clamp(1.15rem,1.45vw,1.8rem)}
+.savedFoot small{display:block;color:var(--soft);font-size:.78em}
+.savedFoot .black{padding:.75em 1.35em;font-size:.92em}
+.savedEmpty{grid-column:1/-1;background:#fff;border-radius:1.5vw;padding:4vw 2vw;color:var(--soft);display:flex;flex-direction:column;align-items:center;gap:1em}
+.savedEmpty .ic{width:2.4em;height:2.4em;color:var(--pink)}
+.ticketGrid{grid-template-columns:repeat(2,1fr);text-align:left}
+.ticketCard{display:flex;flex-direction:column;gap:1em;box-shadow:0 8px 30px #00000008;overflow:visible}
+.ticketTop{display:flex;gap:1.1em;align-items:center}
+.ticketTop .poster{width:clamp(84px,7.5vw,120px);height:clamp(84px,7.5vw,120px);border-radius:1vw;flex-shrink:0}
+.ticketTop h3{margin:0 0 .25em}
+.ticketBadge{display:inline-flex;align-items:center;gap:.35em;background:#ffebef;color:var(--pink);font-size:.78em;font-weight:600;padding:.28em .7em;border-radius:99px;margin-bottom:.4em}
+.ticketMeta{display:grid;grid-template-columns:1fr 1fr;gap:.65em 1em;font-size:.88em;color:var(--soft);padding:.8em 0;border-top:1px dashed #e3e3e7;border-bottom:1px dashed #e3e3e7}
+.ticketMeta b{display:block;color:var(--ink);font-size:1.05em}
+.ticketStub{background:#f8f8fa;border-radius:1vw;padding:.85em 1em;text-align:center}
+.ticketStub svg{max-height:46px}
+.ticketStub small{display:block;margin-top:.35em;letter-spacing:.2em;color:var(--soft);font-size:.78em}
+.ticketActions{display:flex;gap:.7em;margin-top:auto}
+.ticketActions button{flex:1;padding:.75em 1em;font-size:.9em}
+.ticketGhost{background:#f1f1f3;color:var(--ink);border-radius:99px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.ticketGhost:hover{background:#e5e5e9}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 @media(max-width:1000px){
   .intro{margin-top:6.5vw}h1{font-size:4.5vw}.hero{--below:6vw}
@@ -154,7 +191,9 @@ dialog::backdrop{background:#13142173;backdrop-filter:blur(10px)}
   .trust h2{font-size:7.3vw;margin-bottom:7vw}
   h2{font-size:9.6vw;margin:6vw auto 10vw}
   .grid{grid-template-columns:1fr;gap:14px;margin:0 5vw}
-  .steps,#features,#story{padding-bottom:24vw}
+  .steps,#features,#story,#savedEvents,#myTickets{padding-bottom:24vw}
+  .savedGrid,.ticketGrid{grid-template-columns:1fr}
+  .savedMedia .poster,.ticketTop .poster{border-radius:14px}
   article,.mosaic article{border-radius:22px;padding:1.6rem}
   .mosaic{grid-template-rows:auto}
   .mosaic article{height:clamp(350px,87vw,440px)}

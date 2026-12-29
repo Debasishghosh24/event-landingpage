@@ -17,16 +17,28 @@ function changeShare(shares, index, amount) {
   }
   return next;
 }
-const money = n => '৳' + n.toLocaleString('en-US');
+const money = n => '₹' + n.toLocaleString('en-IN');
 const listings = [
-  {title:'Convocation Fest', art:'concert', price:1200, vip:2500, host:'Sara Brooks', face:6, location:'Science City Auditorium, Kolkata',date:'16 Jan 2027',time:'4:00 PM',category:'Convocation',
+  {title:'Convocation Fest', art:'concert', price:1200, vip:2500, host:'Sara Brooks', face:6, location:'Science City Auditorium, Kolkata',date:'16 Jan 2027',time:'4:00 PM',category:'Convocation',live:true,going:142,
    text:'Celebrate graduation night with live performances, alumni dinner and photo booths. VIP tickets include front-row seating and a keepsake kit.'},
-  {title:'National Esports Cup', art:'football', price:800, vip:1800, host:'James Wilson', face:0, location:'Salt Lake Arena, Kolkata',date:'23 Jan 2027',time:'3:00 PM',category:'Esports',
+  {title:'National Esports Cup', art:'football', price:800, vip:1800, host:'James Wilson', face:0, location:'Salt Lake Arena, Kolkata',date:'23 Jan 2027',time:'3:00 PM',category:'Esports',live:true,going:310,
    text:'Watch top campus and pro squads battle in the LAN grand finals. VIP passes include backstage meet-and-greet and lounge access.'},
-  {title:'Corporate Gala Party', art:'', price:1500, vip:3200, host:'Megan Watson', face:3, location:'Park Street Club, Kolkata',date:'30 Jan 2027',time:'7:00 PM',category:'Corporate',
+  {title:'Corporate Gala Party', art:'', price:1500, vip:3200, host:'Megan Watson', face:3, location:'Park Street Club, Kolkata',date:'30 Jan 2027',time:'7:00 PM',category:'Corporate',live:false,going:95,
    text:'An evening of networking, buffet dinner and live acoustic sets for teams and founders. VIP tickets include reserved executive tables.'},
-  {title:'AI & Web Hackathon', art:'picnic', price:600, vip:1500, host:'Daniel Stewart', face:5, location:'Sector V Tech Hub, Kolkata',date:'5 Feb 2027',time:'9:00 AM',category:'Hackathon',
-   text:'Build, pitch and ship in a 24-hour team sprint with mentors and cloud credits. VIP tickets include dedicated pod seating and swag pack.'}
+  {title:'AI & Web Hackathon', art:'picnic', price:600, vip:1500, host:'Daniel Stewart', face:5, location:'Sector V Tech Hub, Kolkata',date:'5 Feb 2027',time:'9:00 AM',category:'Hackathon',live:true,going:228,
+   text:'Build, pitch and ship in a 24-hour team sprint with mentors and cloud credits. VIP tickets include dedicated pod seating and swag pack.'},
+  {title:'Sunburn Indie Sunset', art:'concert', price:1499, vip:2999, host:'Riya Sen', face:11, location:'Eco Park Amphitheatre, Kolkata',date:'12 Feb 2027',time:'5:30 PM',category:'Music',live:true,going:480,
+   text:'Golden-hour indie electronic and acoustic sets by regional headliners overlooking the lake. VIP includes deck access and welcome drinks.'},
+  {title:'Kolkata Comedy Open Mic', art:'', price:499, vip:999, host:'Arjun Mehta', face:7, location:'Kala Mandir Basement, Kolkata',date:'14 Feb 2027',time:'7:30 PM',category:'Comedy',live:false,going:76,
+   text:'An unfiltered stand-up showcase featuring eight touring comics testing brand-new sets. VIP includes front-row table seating.'},
+  {title:'Sunday Brunch & Vinyl', art:'picnic', price:950, vip:1750, host:'Ananya Roy', face:10, location:'Ballygunge Courtyard, Kolkata',date:'19 Feb 2027',time:'11:30 AM',category:'Social',live:false,going:64,
+   text:'Artisanal brunch plates, specialty pour-over coffee, and curated vinyl sets in a sunlit heritage courtyard.'},
+  {title:'Bengal Derby Screening', art:'football', price:399, vip:899, host:'Kabir Das', face:9, location:'South City Terrace, Kolkata',date:'21 Feb 2027',time:'6:00 PM',category:'Sports',live:false,going:190,
+   text:'Big-screen stadium atmosphere with commentary, team jerseys, and group snack combos for football fans.'},
+  {title:'Design Systems Meetup', art:'picnic', price:350, vip:750, host:'Neha Kapoor', face:12, location:'New Town Co-Work, Kolkata',date:'27 Feb 2027',time:'10:30 AM',category:'Tech',live:false,going:115,
+   text:'Hands-on talks on component tokens, motion choreography, and accessible interfaces with product designers.'},
+  {title:'Midnight Jazz & Rooftop', art:'concert', price:1650, vip:3100, host:'Vikram Bose', face:4, location:'The Oberoi Terrace, Kolkata',date:'6 Mar 2027',time:'8:30 PM',category:'Music',live:false,going:132,
+   text:'Intimate quartet jazz under the city skyline with curated mocktails and chef tasting platters.'}
 ];
 const contacts = [
   ['Kevin Nelson',0],['Kathryn Murphy',4],['Jane Adams',3],['Noah Nelson',7],

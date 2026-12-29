@@ -5,24 +5,26 @@ const mock = {
     <div class="row mockFind"><div>${icon('search')} Search</div><span>${icon('filters')}</span></div>
     <div class="row mockLabel">Popular Event <small>See All</small></div>
     <div class="poster concert"><span class="mockSave">${icon('save')}</span></div>
-    <div class="row mockTitle">Convocation Fest <strong>৳1,200</strong></div>
-    <span class="mockMuted">Science City Auditorium, Kolkata</span>
-    <div class="mockList">${avatar(3)}Corporate Gala Party<strong>৳1,500</strong></div>
-    <div class="mockList">${avatar(5)}National Esports Cup<strong>৳800</strong></div>`,
+    <div class="row mockTitle">Sunburn Indie Sunset <strong>₹1,499</strong></div>
+    <span class="mockMuted">Eco Park Amphitheatre, Kolkata</span>
+    <div class="mockList">${avatar(7)}Kolkata Comedy Open Mic<strong>₹499</strong></div>
+    <div class="mockList">${avatar(0)}National Esports Cup<strong>₹800</strong></div>`,
   receipt: `<center><b>E-Receipt</b></center><div class="poster concert"></div>
-    <b>Convocation Fest</b><div class="mockList">${icon('calendar')} Saturday, 16 January</div>
+    <b>Sunburn Indie Sunset</b>
+    <div class="mockList">${icon('calendar')} Fri, 12 Feb · 5:30 PM</div>
+    <div class="mockList">${icon('pin')} Eco Park, Kolkata <strong>₹2,998</strong></div>
     <div class="barcode"></div><div class="mockButton">Download Ticket</div>`,
   profile: `<div class="row">${icon('back')} Profile ${icon('bell')}</div>${avatar(1)}
     <b class="mockTitle">Sarah Mo</b><div class="mockMuted">@sarah</div>
-    <div class="mockButton">Split a Bill</div><div class="row">Shared expenses <strong>৳2,000</strong></div>`,
+    <div class="mockButton">Split a Bill</div><div class="row">Shared expenses <strong>₹2,000</strong></div>`,
   messages: `<div class="row">${icon('back')} Messages ${icon('chat')}</div>
     <div class="bubble">Hey! Just settled my share for the trip.</div>Thanks, Sarah!
     <div class="bubble">See you this weekend!</div>`,
   split: `<div class="row">${icon('back')} Split details ${icon('ticket')}</div>
-    <div class="mockList">AI &amp; Web Hackathon <strong>৳2,400</strong></div>
-    <div class="mockList">${avatar(1)} Sarah Mo <strong>৳500</strong></div>
-    <div class="mockList">${avatar(3)} Megan Watson <strong>৳500</strong></div>
-    <div class="mockList">${avatar(5)} Alex Morgan <strong>৳500</strong></div>`
+    <div class="mockList">AI &amp; Web Hackathon <strong>₹2,400</strong></div>
+    <div class="mockList">${avatar(1)} Sarah Mo <strong>₹500</strong></div>
+    <div class="mockList">${avatar(3)} Megan Watson <strong>₹500</strong></div>
+    <div class="mockList">${avatar(5)} Alex Morgan <strong>₹500</strong></div>`
 };
 all('[data-screen]').forEach(el => el.innerHTML =
   `<div class="system">${statusLine('10:41')}</div>${mock[el.dataset.screen]}`);

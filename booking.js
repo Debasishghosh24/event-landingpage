@@ -1,7 +1,7 @@
 // This is a local sample account. No passwords, card numbers or contacts are collected.
 const booking = $('#booking'), view = $('#view'), sheet = $('#sheet');
 const me = ['Sarah Mo',1];
-const data = {loggedIn:false,saved:[],tickets:[],cards:[]};
+const data = {loggedIn:false,saved:[],tickets:[{event:0,qty:[1,1],total:3700,paid:1850,method:0,shares:[1850,1850],id:'221726345768'}],cards:[]};
 try {
   const saved = JSON.parse(sessionStorage.getItem('instant-demo-v3'));
   if(saved) Object.assign(data,saved);
@@ -9,8 +9,113 @@ try {
 function save(){
   try {sessionStorage.setItem('instant-demo-v3',JSON.stringify(data));} catch { /* Keep the tab usable. */ }
   $('.login').textContent = data.loggedIn ? 'Events' : 'Log in';
+  if(typeof renderSavedSection === 'function') renderSavedSection();
+  if(typeof renderTicketSection === 'function') renderTicketSection();
 }
-save();
+let savedTab = 'all';
+function renderSavedSection(){
+  const grid = $('#savedGrid'), count = $('#savedCount');
+  if(!grid) return;
+  count.textContent = data.saved.length;
+  const items = savedTab === 'saved' ? data.saved : listings.map((_,i)=>i);
+  if(!items.length){
+    grid.innerHTML = `<div class="savedEmpty">${icon('save')}<p>No saved events yet. Tap the bookmark icon on any event to keep it here.</p><button class="black" data-saved-tab="all">Browse all events</button></div>`;
+    return;
+  }
+  grid.innerHTML = items.map(i => {
+    const ev = listings[i], saved = isSaved(i);
+    return `<article class="savedCard">
+      <div class="savedMedia">
+        ${photo(ev)}
+        <span class="savedCat">${ev.category}</span>
+        <button class="savedPin" data-save-toggle="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark for':'Save'} ${ev.title}">${icon('save',saved)}</button>
+      </div>
+      <div class="savedMeta">
+        <h3>${ev.title}</h3>
+        <p>${ev.text}</p>
+        <div class="savedInfo">
+          <span>${icon('calendar')} ${ev.date} · ${ev.time}</span>
+          <span>${icon('pin')} ${ev.location}</span>
+        </div>
+      </div>
+      <div class="savedFoot">
+        <div><strong>${money(ev.price)}</strong><small>per General ticket</small></div>
+        <button class="black" data-open-event="${i}">Book Ticket ${icon('arrow')}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+document.addEventListener('click', e => {
+  const tab = e.target.closest('[data-saved-tab]');
+  if(tab){
+    savedTab = tab.dataset.savedTab;
+    all('.savedTabs button').forEach(b => {
+      const on = b.dataset.savedTab === savedTab;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', String(on));
+    });
+    renderSavedSection();
+    return;
+  }
+  const pin = e.target.closest('[data-save-toggle]');
+  if(pin){
+    const id = Number(pin.dataset.saveToggle);
+    data.saved = isSaved(id) ? data.saved.filter(x => x !== id) : [id, ...data.saved];
+    save();
+    return;
+  }
+  const openBtn = e.target.closest('[data-open-event]');
+  if(openBtn){
+    const id = Number(openBtn.dataset.openEvent);
+    openApp({currentTarget: openBtn});
+    openEvent(id);
+    return;
+  }
+  const dlBtn = e.target.closest('[data-download-ticket]');
+  if(dlBtn){
+    const t = data.tickets[Number(dlBtn.dataset.downloadTicket)];
+    if(t) downloadTicket(t);
+    return;
+  }
+  const viewBtn = e.target.closest('[data-view-ticket]');
+  if(viewBtn){
+    const idx = Number(viewBtn.dataset.viewTicket);
+    openApp({currentTarget: viewBtn});
+    state.ticket = idx;
+    show('receipt','root');
+  }
+});
+function renderTicketSection(){
+  const grid = $('#ticketGrid');
+  if(!grid) return;
+  if(!data.tickets.length){
+    grid.innerHTML = `<div class="savedEmpty">${icon('ticket')}<p>No tickets booked yet. Pick an event to get your instant e-ticket.</p><button class="black" data-enter>Book an event</button></div>`;
+    return;
+  }
+  grid.innerHTML = data.tickets.map((t,i) => {
+    const ev = listings[t.event];
+    const splitLabel = t.shares.length > 1 ? `Split · ${t.shares.length} people` : 'Single payment';
+    return `<article class="ticketCard">
+      <div class="ticketTop">
+        ${photo(ev)}
+        <div>
+          <span class="ticketBadge">${icon('ticket')} Confirmed · ${splitLabel}</span>
+          <h3>${ev.title}</h3>
+          <div class="savedInfo"><span>${icon('calendar')} ${ev.date} · ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
+        </div>
+      </div>
+      <div class="ticketMeta">
+        <div>Admission<b>${ticketCount(t.qty)}</b></div>
+        <div>Your Share<b>${money(t.paid)} via ${methods[t.method]}</b></div>
+      </div>
+      <div class="ticketStub">${ticketBars(t.id)}<small>${t.id}</small></div>
+      <div class="ticketActions">
+        <button class="ticketGhost" data-view-ticket="${i}">View E-Receipt</button>
+        <button class="black" data-download-ticket="${i}">Download SVG ${icon('arrow')}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
 const state = {page:'home',event:0,qty:[1,0],selected:[],shares:[],method:3,category:'All',query:'',ticket:0,all:false};
 let historyStack = [], lastFocus = null;
 const current = () => listings[state.event];
@@ -18,6 +123,7 @@ const total = () => totalCost(state.event,state.qty);
 const isSaved = i => data.saved.includes(i);
 const escapeHTML = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const photo = event => `<div class="poster ${event.art}" role="img" aria-label="${event.title}"></div>`;
+save();
 const act = (action,label,cls='primary',attrs='') => `<button class="${cls}" data-action="${action}" ${attrs}>${label}</button>`;
 const ico = (action,name,label,extra='') => act(action,icon(name),'iconBtn',`aria-label="${label}" ${extra}`);
 const navButton = (action,name,label) => act(action,icon(name,action===state.page)+label,'',action===state.page?'aria-current="page"':'');
@@ -116,7 +222,11 @@ function show(name,mode='forward'){
   }else if(mode==='forward') historyStack.push({name:state.page,scroll});
   closeSheet();
   state.page = name;
-  view.innerHTML = pages[name]();
+  const deskPages = {home:desktopDiscover,zone:desktopZone,live:desktopLive,hostEvent:desktopHost,saved:desktopSaved,tickets:desktopTickets,profile:desktopProfile};
+  const useDesk = typeof isDesktop === 'function' && isDesktop() && deskPages[name];
+  booking.classList.toggle('isDesk', Boolean(useDesk));
+  view.innerHTML = useDesk ? deskPages[name]() : pages[name]();
+  if(useDesk && typeof syncHash === 'function') syncHash(name);
   if(name==='details') quantities();
   if(name==='partners') syncPartners();
   if(name==='split') syncShares();
@@ -170,6 +280,7 @@ booking.onclose = () => {closeSheet();view.innerHTML = '';};
 const actions = {
   close:()=>booking.close(),dismiss:closeSheet,back:()=>show('home','back'),
   home:()=>{resetQuery();show('home','root');},
+  zone:()=>show('zone','root'),live:()=>show('live','root'),hostEvent:()=>{deskState.err='';show('hostEvent','root');},
   saved:()=>show('saved','root'),tickets:()=>show('tickets','root'),profile:()=>show('profile','root'),
   logout:()=>{data.loggedIn=false;save();booking.close();},
   all:()=>{state.all=!state.all;$('.eventResults').innerHTML=results();},
@@ -186,7 +297,8 @@ const actions = {
     if(isSaved(i)) data.saved=data.saved.filter(id=>id!==i);
     else data.saved.unshift(i);
     save();
-    if(state.page==='saved') show('saved','root');
+    if(booking.classList.contains('isDesk')) show(state.page,'none');
+    else if(state.page==='saved') show('saved','root');
     else btn.outerHTML=saveButton(i);
   },
   plus:i=>{state.qty[i]++;quantities();},
