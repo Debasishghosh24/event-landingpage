@@ -99,10 +99,12 @@ if(window.gsap && window.ScrollTrigger){
     gsap.to('.intro',{yPercent:20,opacity:0,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'46% top',scrub:true}});
 
     // Each section replays on entry, including long single-column mobile grids.
-    const reveal = (trigger,targets,offset=30) => gsap.from(targets,{
+    const reveal = (trigger,targets,offset=30) => {
+      if(!$(trigger) || !all(targets).length) return;
+      return gsap.from(targets,{
       y:offset,opacity:0,stagger:.065,duration:.72,ease:'power3.out',
       scrollTrigger:{trigger,start:'top 95%',toggleActions:'play none none reverse'}
-    });
+    }); };
     reveal('#updates','#updates>*');
     reveal('#faces','#faces>div',-40);
     all('main section:not(.hero)').forEach(section => {
@@ -121,7 +123,7 @@ if(window.gsap && window.ScrollTrigger){
     reveal('footer','footer>*',20);
     gsap.from('.trio .messages,.trio .split',{xPercent:i=>i?-62:62,rotation:0,
       scrollTrigger:{trigger:'#download',start:'top 83%',end:'top 20%',scrub:.45}});
-    gsap.from('.bill .wave i',{scaleY:.05,stagger:.017,duration:.5,scrollTrigger:{trigger:'.bill',start:'top 90%',toggleActions:'play none none reverse'}});
+    if($('.bill') && all('.bill .wave i').length) gsap.from('.bill .wave i',{scaleY:.05,stagger:.017,duration:.5,scrollTrigger:{trigger:'.bill',start:'top 90%',toggleActions:'play none none reverse'}});
     const ambient = [
       gsap.to('.float',{yPercent:-7,duration:2.3,stagger:.5,repeat:-1,yoyo:true,ease:'sine.inOut'}),
       gsap.to('.chart .wave i',{scaleY:.4,stagger:{each:.05,repeat:-1,yoyo:true},duration:.68,ease:'sine.inOut'}),

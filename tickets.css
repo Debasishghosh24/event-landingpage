@@ -1,51 +1,51 @@
-/* Compact 3-column styles for #myTickets & Expanded QR Modal */
-#myTickets{background:#F8F9FB;padding:44px 22px 50px}
-#myTickets .tkt-heading{font-size:clamp(1.8rem,3vw,2.85rem);font-weight:400;letter-spacing:-.04em;line-height:1.1;color:#111;margin:0 auto 24px;text-align:center}
+/* Pixel-exact Physical Two-Piece Dark Purple E-Ticket matching reference */
+#myTickets{--ptk-cut:#08031F;background:#08031F;padding:clamp(52px,5vw,76px) 20px clamp(64px,6vw,88px);color:#fff}
+#booking{--ptk-cut:var(--paper)}
+#myTickets .tkt-heading{font-size:clamp(1.85rem,3.2vw,3rem);font-weight:400;letter-spacing:-.04em;line-height:1.1;color:#fff;margin:0 auto 32px;text-align:center}
 #myTickets .tkt-heading strong{font-weight:700}
 .tkt-u{position:relative;display:inline-block}
 .tkt-under{position:absolute;left:-2%;right:-2%;bottom:-10px;width:104%;height:15px;pointer-events:none}
-#myTickets .ticketGrid{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
-.tkt-card{background:#fff;border-radius:19px;border:1px solid #ececf1;box-shadow:0 4px 16px #11111108;padding:16px;display:flex;flex-direction:column;gap:12px;transition:transform .25s ease,box-shadow .25s ease}
-.tkt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #11111110}
-.tkt-top{display:flex;gap:12px;align-items:center}
-.tkt-top .poster{width:86px;height:86px;border-radius:14px!important;flex-shrink:0;background-size:cover;background-position:center}
-.tkt-badge{display:inline-flex;align-items:center;gap:5px;background:#FFF0F4;color:#FF3366;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;margin-bottom:4px}
-.tkt-badge .ic{width:13px;height:13px}
-.tkt-top h3{font-size:1.25rem;font-weight:700;color:#111;margin:0 0 4px;letter-spacing:-.03em;line-height:1.15}
-.tkt-sub{display:flex;flex-direction:column;gap:3px;font-size:.86rem;color:#62626C}
-.tkt-sub span{display:inline-flex;align-items:center;gap:5px}
-.tkt-sub .ic{width:14px;height:14px;flex-shrink:0}
-.tkt-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px;border-top:1px solid #efeff3;font-size:.84rem;color:#62626C}
-.tkt-meta b{display:block;color:#111;font-size:.98rem;font-weight:700;margin-top:2px}
-/* Compact Pink Perforated QR Panel */
-.tkt-qr-panel{position:relative;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF5F8 0%,#FFEAF1 100%);border:1px solid #FFB5CD;border-radius:14px;padding:10px 12px;min-height:118px;overflow:hidden}
-.tkt-waves{position:absolute;right:0;top:0;height:100%;width:58%;pointer-events:none;opacity:.45}
-.tkt-qr-box{position:relative;z-index:1;width:98px;height:98px;flex-shrink:0;background:#fff;border-radius:10px;padding:4px;box-shadow:0 4px 12px #ff336618;display:grid;place-items:center;cursor:pointer;transition:box-shadow .25s ease}
-.tkt-qr-box:hover{box-shadow:0 8px 18px #ff336629}
-.tkt-qr-box svg{width:100%;height:100%;display:block}
-.tkt-perf{position:relative;align-self:stretch;border-left:1.5px dashed #FFB5CD;margin:0}
-.tkt-perf:before,.tkt-perf:after{content:"";position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:#fff;border:1px solid #FFB5CD}
-.tkt-perf:before{top:-18px}.tkt-perf:after{bottom:-18px}
-.tkt-qr-info{position:relative;z-index:1;flex:1;min-width:0}
-.tkt-qr-info strong{display:block;font-size:1.12rem;font-weight:700;color:#111;letter-spacing:-.025em;line-height:1.2;margin-bottom:4px}
-.tkt-id-lbl{display:block;font-size:.76rem;color:#62626C;margin-bottom:2px}
-.tkt-id-row{display:flex;align-items:center;gap:6px}
-.tkt-id-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:.94rem;color:#111;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
-.tkt-copy{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:#FF3366;transition:background-color .2s;flex-shrink:0}
-.tkt-copy:hover{background:#ff336614}
-.tkt-copy.copied{color:#16a34a;background:#ecfdf5}
-.tkt-expand{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;background:#fff;color:#FF3366;display:grid;place-items:center;box-shadow:0 4px 12px #ff336624;flex-shrink:0;transition:transform .2s ease}
-.tkt-expand:hover{transform:scale(1.06)}
-/* Compact Bottom Actions */
-.tkt-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:auto}
-.tkt-actions button{height:41px;border-radius:999px;font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background-color .2s}
-.tkt-btn-ghost{background:#f2f2f5;color:#111}
-.tkt-btn-ghost:hover{background:#e6e6eb}
-.tkt-btn-dark{background:#111;color:#fff;box-shadow:0 4px 12px #11111120}
-.tkt-btn-dark:hover{background:#27272c}
+.ptk-grid{max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px;text-align:left;padding-bottom:24px}
+.ptk-wrap{width:100%;max-width:348px;background:transparent;padding:0;border-radius:0;display:flex;flex-direction:column;transition:transform .35s ease;position:relative}
+.ptk-wrap:hover{transform:translateY(-4px)}
+/* Upper Event Info Piece */
+.ptk-top{background:#45415B;border-radius:24px 24px 12px 12px;padding:18px 18px 22px;color:#fff;position:relative}
+.ptk-head{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.ptk-img{width:108px;height:108px;border-radius:16px;object-fit:cover;flex-shrink:0;background:#2d2a3e}
+.ptk-title{min-width:0;flex:1}
+.ptk-title h3{font-size:21px;font-weight:700;line-height:1.15;margin:0 0 4px;color:#fff;letter-spacing:-.025em}
+.ptk-sub{font-size:15px;color:#C9C6D8}
+.ptk-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.ptk-meta span{display:block;font-size:11.5px;color:#B5B1C8;margin-bottom:2px}
+.ptk-meta b{display:block;font-size:13px;font-weight:600;color:#fff;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Perforation Seam (Semicircular side cutouts + 6 rectangular teeth) */
+.ptk-seam{position:relative;height:12px;background:#45415B;display:flex;align-items:center;justify-content:space-between;padding:0 20px;margin:-4px 0}
+.ptk-seam:before,.ptk-seam:after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--ptk-cut,#08031F);transform:translateY(-50%)}
+.ptk-seam:before{left:-9px}.ptk-seam:after{right:-9px}
+.ptk-seam i{width:24px;height:10px;border-radius:5px;background:var(--ptk-cut,#08031F);display:block}
+/* Detachable Lower QR Stub */
+.ptk-stub{background:#45415B;border-radius:12px 12px 24px 24px;padding:18px 14px 18px 18px;min-height:166px;display:flex;align-items:center;gap:14px;transition:transform .38s ease;position:relative}
+.ptk-wrap:hover .ptk-stub{transform:translateY(2px)}
+.ptk-wrap.is-used .ptk-seam{background:transparent}
+.ptk-wrap.is-used .ptk-seam i{display:none}
+.ptk-wrap.is-used .ptk-top{opacity:.85;border-radius:24px 24px 14px 14px}
+.ptk-wrap.is-used .ptk-stub{transform:rotate(-5.5deg);transform-origin:top right;opacity:.88;margin-top:6px;margin-bottom:18px;border-radius:14px 14px 24px 24px;box-shadow:0 16px 34px rgba(0,0,0,.4)}
+.ptk-wrap.is-used:hover .ptk-stub{transform:rotate(-4deg) translateY(2px)}
+.ptk-wrap.is-expired,.ptk-wrap.is-cancelled{filter:saturate(.45);opacity:.88}
+.ptk-qr{position:relative;width:116px;height:116px;flex-shrink:0;background:#fff;border-radius:12px;padding:4px;display:grid;place-items:center;cursor:pointer;border:0}
+.ptk-qr svg{width:100%;height:100%;display:block}
+.ptk-wrap.is-used .ptk-qr{background:rgba(255,255,255,.07);cursor:default}
+.ptk-wrap.is-used .ptk-qr svg{opacity:.22;filter:invert(1)}
+.ptk-used-lbl{position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff;transform:rotate(-10deg);text-shadow:0 2px 8px rgba(0,0,0,.7);pointer-events:none}
+.ptk-locked{font-size:11.5px;font-weight:600;color:#C9C6D8;text-align:center;padding:10px;background:rgba(255,255,255,.08);border-radius:12px;width:116px;height:116px;display:grid;place-items:center;flex-shrink:0}
+.ptk-holder{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.ptk-holder b{font-size:18px;font-weight:700;line-height:1.15;color:#fff;overflow-wrap:break-word;word-break:normal}
+.ptk-holder small{font-size:12px;color:#C9C6D8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ptk-strip{width:28px;height:124px;border-radius:999px;background:#E5BC5B;color:#1b1710;display:grid;place-items:center;flex-shrink:0;overflow:hidden}
+.ptk-strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 /* Expanded QR Modal & Toast */
 #qrModal{border:none;border-radius:24px;padding:24px;width:min(92vw,420px);background:#fff;color:#111;box-shadow:0 24px 60px #1111112e;text-align:center;animation:qrPop .22s ease}
-#qrModal::backdrop{background:#11111673;backdrop-filter:blur(10px)}
+#qrModal::backdrop{background:#08031f99;backdrop-filter:blur(10px)}
 @keyframes qrPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
 .qrM-head{display:flex;justify-content:space-between;align-items:flex-start;text-align:left;gap:12px;margin-bottom:14px}
 .qrM-head h3{font-size:1.25rem;margin:0 0 3px}.qrM-head small{color:#62626C;font-size:.84rem}
@@ -54,11 +54,43 @@
 .qrM-box svg{width:min(260px,60vw);height:min(260px,60vw);background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 20px #ff336618}
 .qrM-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;font-size:.82rem;color:#62626C;padding:10px 0;border-block:1px solid #efeff3;margin-bottom:14px}
 .qrM-meta b{display:block;color:#111;margin-top:2px}
-#tktToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 10px 24px #0003;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50}
+.tkt-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}.tkt-actions button{height:41px;border-radius:999px;font-weight:600;font-size:.88rem}
+.tkt-btn-ghost{background:#f2f2f5;color:#111}.tkt-btn-dark{background:#111;color:#fff}
+#tktToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 10px 24px #0003;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:70}
 #tktToast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:1199px){#myTickets .ticketGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:767px){
-  #myTickets{padding:36px 16px}#myTickets .ticketGrid{grid-template-columns:1fr}
-  .tkt-qr-panel{flex-wrap:wrap;justify-content:center;text-align:center}.tkt-perf{display:none}.tkt-id-row{justify-content:center}
-}
-@media(prefers-reduced-motion:reduce){.tkt-card,.tkt-expand,#qrModal,#tktToast{transition:none!important;animation:none!important}}
+@media(max-width:767px){#myTickets{padding:44px 16px 64px}.ptk-wrap{max-width:340px}}
+@media(prefers-reduced-motion:reduce){.ptk-wrap,.ptk-stub,#qrModal,#tktToast{transition:none!important;animation:none!important}}
+
+/* Vibrant Hype My Tickets Cards (Scoped to #booking /#/tickets only) */
+#booking .mtk-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px;text-align:left}
+.mtk-card{width:100%;max-width:372px;background:#fff;border-radius:24px;box-shadow:0 12px 32px rgba(17,17,20,.08);border:1px solid #ececf1;overflow:hidden;display:flex;flex-direction:column;transition:transform .28s ease,box-shadow .28s ease}
+.mtk-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(17,17,20,.12)}
+.mtk-head{position:relative;background:linear-gradient(135deg,#FF008C 0%,#B000E8 35%,#6200EE 65%,#245BFF 100%);padding:20px;display:flex;gap:14px;align-items:center;color:#fff;overflow:hidden}
+.mtk-waves{position:absolute;right:0;top:0;height:100%;width:60%;pointer-events:none;opacity:.25}
+.mtk-img{width:92px;height:92px;border-radius:16px;object-fit:cover;flex-shrink:0;position:relative;z-index:1;background:#1a1033}
+.mtk-htext{position:relative;z-index:1;min-width:0;flex:1}
+.mtk-htext h3,#booking .mtk-htext h3{font-size:1.12rem;font-weight:700;line-height:1.2;color:#fff;margin:0 0 5px;letter-spacing:-.025em}
+.mtk-htext p,#booking .mtk-htext p{font-size:.86rem;color:rgba(255,255,255,.88);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mtk-body{background:#fff;padding:18px 20px 14px;display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;flex:1}
+.mtk-item{display:flex;align-items:flex-start;gap:8px;min-width:0}
+.mtk-item svg{color:#FF005C;flex-shrink:0;margin-top:2px}
+.mtk-item>div{min-width:0;flex:1}
+.mtk-item span{display:block;font-size:12px;color:#646470;line-height:1.2;margin-bottom:2px}
+.mtk-item b{display:block;font-size:13.5px;font-weight:600;color:#121216;line-height:1.28;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.mtk-perf{position:relative;height:18px;background:linear-gradient(180deg,#fff 50%,#FFF0F5 50%);display:flex;align-items:center}
+.mtk-perf:after{content:"";width:100%;border-top:1.5px dashed #F9A8D4}
+.mtk-perf i{position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--paper);border:1px solid #ececf1;transform:translateY(-50%)}
+.mtk-perf i:first-child{left:-9px}.mtk-perf i:last-child{right:-9px}
+.mtk-stub{background:#FFF0F5;padding:14px 18px 18px;display:flex;align-items:center;gap:14px}
+.mtk-box{width:102px;height:102px;border-radius:16px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:0}
+.mtk-box.qr{background:#fff;padding:5px;box-shadow:0 4px 12px rgba(255,0,92,.1);cursor:pointer}
+.mtk-box.qr svg{width:100%;height:100%;display:block}
+.mtk-box.cancelled{background:#FFDDEB;color:#D81B60;font-size:13px;font-weight:700}
+.mtk-box.pending{background:#FEF3C7;color:#B45309;font-size:12.5px;font-weight:700}
+.mtk-box.used{background:#EDE9FE;color:#6D28D9;font-size:13px;font-weight:700}
+.mtk-box.expired{background:#F3F4F6;color:#4B5563;font-size:13px;font-weight:700}
+.mtk-holder{flex:1;min-width:0}
+.mtk-holder b{display:block;font-size:16.5px;font-weight:700;color:#111;line-height:1.2;margin-bottom:3px;overflow-wrap:break-word}
+.mtk-holder small,#booking .mtk-holder small{display:block;font-size:13px;color:#707080;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.mtk-strip{width:28px;height:104px;border-radius:999px;background:#F50057;color:#fff;display:grid;place-items:center;flex-shrink:0}
+.mtk-strip span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}

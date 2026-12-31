@@ -62,12 +62,12 @@ function cardPage(){
   return topbar('Add Card')+content(`
     <div class="cardFace">
       <div class="row"><img src="img/instant.svg" alt="">Demo card</div>
-      <div><b id="number">••••　••••　••••　4821</b><div class="row">Sarah Mo <strong id="brandName">VISA</strong></div></div>
+      <div><b id="number">••••　••••　••••　4821</b><div class="row">${escapeHTML(data.profile?.name||'Cardholder')} <strong id="brandName">VISA</strong></div></div>
     </div>
     <p class="fine">Pick a sample card. Real card details are never needed.</p>
     <label class="cardField">Card number<select id="sampleCard">
       <option value="4">Visa · •••• 4821</option><option value="3">Mastercard · •••• 3096</option></select></label>
-    <label class="cardField">Cardholder name<input readonly value="Sarah Mo"></label>
+    <label class="cardField">Cardholder name<input readonly value="${escapeHTML(data.profile?.name||'Cardholder')}"></label>
     <div class="row">
       <label class="cardField">Expiry date<input readonly value="12 / 30"></label>
       <label class="cardField">CVV<input readonly value="•••"></label>

@@ -2,39 +2,53 @@
 const isDesktop = () => window.innerWidth >= 768;
 const deskState = { sort: 'featured', featured: 0, ticketTab: 'all', profileTab: 'info', edit: false, err: '', savedQuery: '', zoneVibe: 'For You' };
 const defaultProfile = () => ({
-  name: me[0], email: 'sarah.mo@instant.app', phone: '+91 98300 41290',
-  location: 'Kolkata, India', since: 'January 2026', avatar: 'img/p1.webp'
+  name: '', email: '', phone: '', location: 'Kolkata, India', since: '2026', avatar: ''
 });
 const defaultPrefs = () => ({ reminders: true, splits: true, updates: false });
 function getProfile(){ return Object.assign(defaultProfile(), data.profile || {}); }
 function getPrefs(){ return Object.assign(defaultPrefs(), data.prefs || {}); }
-function dAvatar(src){ return `<img class="avatar" src="${escapeHTML(src || 'img/p1.webp')}" alt="">`; }
+function dAvatar(src, name = ''){
+  if(src) return `<img class="avatar" src="${escapeHTML(src)}" alt="">`;
+  const init = (name || 'U').trim().split(/\s+/).slice(0,2).map(w=>w[0]?.toUpperCase()||'').join('') || 'U';
+  return `<span class="avatar" style="display:inline-grid;place-items:center;background:#FFF0F4;color:#FA345D;font-weight:700;font-size:.88em">${escapeHTML(init)}</span>`;
+}
 
 function DesktopNavbar(){
-  const p = getProfile();
+  const sess = window.InstantApiClient?.getSession() || { status:'guest', authenticated:false, user:null };
+  const u = sess.user || {};
+  const p = Object.assign(getProfile(), {
+    name: u.full_name || getProfile().name || u.email?.split('@')[0] || '',
+    email: u.email || getProfile().email || '',
+    avatar: u.profile_pic || getProfile().avatar || ''
+  });
+  const logged = sess.authenticated;
+  const checking = sess.status === 'checking';
   const navTabs = [['home','Discover'],['zone','My Zone'],['live','Live Events'],['hostEvent','Host Event']];
   const dropItems = [
-    ['saved','save','Saved',data.saved.length],
-    ['tickets','ticket','Ticket',data.tickets.length],
-    ['profile','user','Profile',null]
+    ['profile','user','My Profile',null],
+    ['tickets','ticket','My Tickets',data.tickets.length],
+    ['saved','save','Saved Events',data.saved.length]
   ];
   return `<div class="dNavWrap deskOnly"><header class="dNav">
-    <a href="#home" class="logo" data-action="close"><img src="img/instant.svg" alt="">Instant</a>
+    <a href="#home" class="logo" data-action="close"><img src="img/hype-logo.png" alt="hype"></a>
     <nav class="dNavLinks" aria-label="App pages">${navTabs.map(([id,lbl]) =>
       `<button data-action="${id}" ${state.page===id?'aria-current="page"':''}>${id==='live'?'<i class="dLiveDot" aria-hidden="true"></i>':''}${lbl}</button>`).join('')}
     </nav>
     <div class="dNavRight">
-      <button class="dIconBtn" data-action="alerts" aria-label="Notifications">${icon('bell')}</button>
-      <div class="dUserMenu">
-        <button class="dUserBtn" data-action="profile" aria-haspopup="true">${dAvatar(p.avatar)}<span>${escapeHTML(p.name.split(' ')[0])}</span></button>
-        <div class="dDrop" role="menu" aria-label="Account menu">
-          <div class="dDropHead"><b>${escapeHTML(p.name)}</b><small>${escapeHTML(p.email)}</small></div>
-          ${dropItems.map(([id,ic,lbl,cnt]) =>
-            `<button role="menuitem" data-action="${id}" ${state.page===id?'aria-current="page"':''}>${icon(ic)}<span>${lbl}</span>${cnt!==null?`<em>${cnt}</em>`:''}</button>`).join('')}
-          <hr>
-          <button role="menuitem" class="dDropOut" data-action="logout">Log out</button>
+      ${logged ? `
+        <button class="dIconBtn" data-action="alerts" aria-label="Notifications">${icon('bell')}</button>
+        <div class="dUserMenu">
+          <button class="dUserBtn" data-action="profile" aria-haspopup="true">${dAvatar(p.avatar, p.name)}<span>${escapeHTML((p.name||'Account').split(' ')[0])}</span></button>
+          <div class="dDrop" role="menu" aria-label="Account menu">
+            <div class="dDropHead"><b>${escapeHTML(p.name||'Attendee')}</b><small>${escapeHTML(p.email)}</small></div>
+            ${dropItems.map(([id,ic,lbl,cnt]) =>
+              `<button role="menuitem" data-action="${id}" ${state.page===id?'aria-current="page"':''}>${icon(ic)}<span>${lbl}</span>${cnt!==null?`<em>${cnt}</em>`:''}</button>`).join('')}
+            <hr>
+            <button role="menuitem" class="dDropOut" data-action="logout">Logout</button>
+          </div>
         </div>
-      </div>
+      ` : checking ? `<span class="dUserBtn" style="opacity:.7">Signing in...</span>`
+        : `<button class="dUserBtn" onclick="window.InstantAuth?.openAuthPage('login',{returnTo:state.page})">Log in</button>`}
       <button class="dExitBtn" data-action="close">Landing</button>
     </div>
   </header></div>`;
@@ -141,25 +155,48 @@ function desktopSaved(){
 }
 
 function TicketCard(t, idx){
-  const ev = listings[t.event], split = t.shares.length > 1 ? `Split (${t.shares.length} people)` : 'Single payment';
-  return `<article class="dTicket">
-    <div class="dTicketImg">${photo(ev)}<span>${ev.category}</span></div>
-    <div class="dTicketMid">
-      <div><span class="dTicketStatus">${icon('ticket')} Confirmed · ${split}</span><h3>${ev.title}</h3></div>
-      <div class="dTicketGrid">
-        <div>Date &amp; Time<b>${ev.date} · ${ev.time}</b></div>
-        <div>Venue<b>${ev.location}</b></div>
-        <div>Admission<b>${ticketCount(t.qty)}</b></div>
-        <div>Payment<b>${money(t.paid)} via ${methods[t.method]}</b></div>
-      </div>
+  const ev = t._api ? { title: t._api.eventTitle, date: t._api.date, time: t._api.time, location: t._api.location, img: t._api.eventImg } : (listings[t.event] || {});
+  const p = getProfile();
+  const paySt = String(t._api?.paymentStatus || 'Confirmed').toLowerCase();
+  const bSt = String(t._api?.bookingStatus || '').toLowerCase();
+  const status = bSt === 'cancelled' ? 'cancelled' : bSt === 'used' || t._api?._raw?.checkedIn ? 'used' : bSt === 'expired' ? 'expired' : paySt === 'pending' ? 'pending' : 'confirmed';
+  const ticketName = t._api?.ticketName || 'Ticket';
+  const strip = /vip/i.test(ticketName) ? 'VIP ACCESS' : /early/i.test(ticketName) ? 'EARLY BIRD' : /premium/i.test(ticketName) ? 'PREMIUM PASS' : 'GENERAL ACCESS';
+  const shortVenue = (ev.location || 'Venue TBA').split(',').slice(0, 2).join(', ');
+  const venueHead = (ev.location || '').split(',')[0] || '';
+  const shortId = String(t.id || '').length > 10 ? String(t.id).slice(-7).toUpperCase() : t.id;
+  const icoClock = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  const icoUsers = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
+  const icoMail = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
+  const cancelSvg = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="m10 10 4 4m0-4-4 4"/></svg>`;
+  const waves = `<svg class="mtk-waves" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true"><path d="M20 140C70 80 140 110 220 20M50 140C105 90 155 120 220 45M85 140C135 100 175 125 220 70" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`;
+  const qrPayload = String(t._api?._raw?.qrCode || t.id);
+  const boxHTML = status === 'confirmed'
+    ? `<button type="button" class="mtk-box qr" data-action="receipt" data-id="${idx}" aria-label="View ticket QR">${typeof window.ticketQR==='function'?window.ticketQR(qrPayload, 92):''}</button>`
+    : status === 'cancelled' ? `<div class="mtk-box cancelled">${cancelSvg}<span>Cancelled</span></div>`
+    : status === 'pending' ? `<div class="mtk-box pending">${icoClock}<span>Pending</span></div>`
+    : status === 'used' ? `<div class="mtk-box used">${icon('check')}<span>Used</span></div>`
+    : `<div class="mtk-box expired">${icon('ticket')}<span>Expired</span></div>`;
+
+  return `<article class="mtk-card">
+    <div class="mtk-head">
+      ${waves}
+      <img class="mtk-img" src="${escapeHTML(ev.img || 'img/crowd.jpg')}" alt="${escapeHTML(ev.title || 'Event')}" loading="lazy" onerror="this.src='img/crowd.jpg'">
+      <div class="mtk-htext"><h3>${escapeHTML(ev.title || 'Event Ticket')}</h3><p>${escapeHTML(venueHead)}</p></div>
     </div>
-    <div class="dTicketStub">
-      ${ticketBars(t.id)}
-      <span class="dTicketId">${t.id}</span>
-      <div class="dTicketBtns">
-        <button class="dBookBtn" data-action="receipt" data-id="${idx}">View Ticket</button>
-        <button class="dGhost" data-desk="dlTicket" data-id="${idx}">Download SVG</button>
-      </div>
+    <div class="mtk-body">
+      <div class="mtk-item">${icon('pin')}<div><span>Venue</span><b>${escapeHTML(shortVenue)}</b></div></div>
+      <div class="mtk-item">${icon('calendar')}<div><span>Date</span><b>${escapeHTML(ev.date || 'TBA')}</b></div></div>
+      <div class="mtk-item">${icoClock}<div><span>Time</span><b>${escapeHTML(ev.time || 'TBA')}</b></div></div>
+      <div class="mtk-item">${icoUsers}<div><span>Admission</span><b>${escapeHTML(ticketCount(t.qty))}</b></div></div>
+      <div class="mtk-item">${icoMail}<div><span>Email</span><b>${escapeHTML(p.email || '—')}</b></div></div>
+      <div class="mtk-item">${icon('ticket')}<div><span>Ticket type</span><b>${escapeHTML(ticketName)}</b></div></div>
+    </div>
+    <div class="mtk-perf" aria-hidden="true"><i></i><i></i></div>
+    <div class="mtk-stub">
+      ${boxHTML}
+      <div class="mtk-holder"><b>${escapeHTML(p.name || 'Attendee')}</b><small title="#${escapeHTML(t.id)}">#${escapeHTML(shortId)}</small></div>
+      <div class="mtk-strip"><span>${escapeHTML(strip)}</span></div>
     </div>
   </article>`;
 }
@@ -179,7 +216,7 @@ function desktopTickets(){
     </div>
     ${!data.tickets.length
       ? EmptyState('ticket', 'No tickets yet', 'Book an event to receive your digital pass and e-receipt.', 'Explore Events', 'home')
-      : filtered.length ? `<div class="dTicketList">${filtered.map(x => TicketCard(x.t, x.idx)).join('')}</div>`
+      : filtered.length ? `<div class="mtk-grid">${filtered.map(x => TicketCard(x.t, x.idx)).join('')}</div>`
       : EmptyState('ticket', 'No tickets in this tab', 'Switch tabs or explore upcoming events.', 'View All Tickets', 'tickets')}
   `, 'dScroll');
 }
@@ -229,7 +266,7 @@ function desktopProfile(){
     <div class="dHead"><div><h1>Account &amp; Profile</h1><div class="dHeadSub">Manage your personal details, payments, and preferences</div></div></div>
     <div class="dProfile">
       <aside class="dSide">
-        <div class="dSideUser">${dAvatar(p.avatar)}<h3>${escapeHTML(p.name)}</h3><small>${escapeHTML(p.email)}</small></div>
+        <div class="dSideUser">${dAvatar(p.avatar, p.name)}<h3>${escapeHTML(p.name||'Attendee')}</h3><small>${escapeHTML(p.email)}</small></div>
         <nav class="dSideNav" aria-label="Account sections">${sideTabs.map(([id,ic,lbl]) =>
           `<button data-desk="profileTab" data-value="${id}" aria-current="${tab===id?'true':'false'}">${icon(ic)} ${lbl}</button>`).join('')}</nav>
         <button class="dSideOut" data-action="logout">Log out</button>
@@ -240,7 +277,7 @@ function desktopProfile(){
 }
 
 function desktopDetails(){
-  const ev = current(), sv = isSaved(state.event);
+  const ev = current(), sv = isSaved(state.event), totals = calcTierTotals(ev);
   return DesktopNavbar() + content(`
     <button class="dBackBtn" data-action="back">${icon('back')} Back</button>
     <div class="dDetails">
@@ -257,13 +294,9 @@ function desktopDetails(){
       </div>
       <aside class="dDetSide">
         <h3>Select Tickets</h3>
-        ${['General Ticket','VIP Ticket'].map((title,i)=>`<div class="quantity"><div><small>${title}</small>
-          <strong>${money(i ? ev.vip : ev.price)}</strong></div>
-          ${ico('minus','minus','Remove '+title,`data-id="${i}"`)}
-          <b id="qty${i}">${state.qty[i]}</b>
-          ${ico('plus','plus','Add '+title,`data-id="${i}"`)}</div>`).join('')}
-        <div class="buyRow"><div aria-live="polite"><strong id="price">${money(total())}</strong>
-          <small>Total amount</small></div>${act('buy','Buy ticket','primary accent')}</div>
+        ${tierListHTML(ev)}
+        <div class="buyRow"><div aria-live="polite"><strong id="price">${money(totals.payable)}</strong>
+          <small id="feeSummary">${totals.fee ? `Subtotal ${money(totals.subtotal)} + ${money(totals.fee)} fee` : 'Total amount'}</small></div>${act('buy','Buy ticket','primary accent',totals.count===0?'disabled':'')}</div>
       </aside>
     </div>
   `, 'dScroll');
@@ -275,6 +308,7 @@ if(Array.isArray(data.hosted)) data.hosted.forEach(ev => { if(!listings.some(x =
 
 function desktopZone(){
   const p = getProfile(), vibes = ['For You','Weekend Picks','Tech & Esports','Nightlife & Gala'];
+  const who = p.name ? p.name.split(' ')[0] : 'you';
   const vibeMap = {
     'For You':[4,0,6,1,3,9],
     'Weekend Picks':[6,4,5,7,0,9],
@@ -287,7 +321,7 @@ function desktopZone(){
   return DesktopNavbar() + content(`
     <div class="dHead">
       <div><h1>Your Zone Recommendations</h1>
-        <div class="dHeadSub">${icon('pin')} Curated for ${escapeHTML(p.name.split(' ')[0])} in ${escapeHTML(p.location)}</div></div>
+        <div class="dHeadSub">${icon('pin')} Curated for ${escapeHTML(who)} in ${escapeHTML(p.location)}</div></div>
       <div class="dPills" style="margin:0">${vibes.map(v =>
         `<button class="dPill ${deskState.zoneVibe===v?'active':''}" data-desk="zoneVibe" data-value="${v}">${v}</button>`).join('')}</div>
     </div>
@@ -342,7 +376,7 @@ function desktopHost(){
   return DesktopNavbar() + content(`
     <div class="dEmpty" style="margin-top:24px;padding:64px 24px">
       <span class="dTicketStatus">${icon('calendar')} Coming Soon</span>
-      <h1>Host Events on Instant</h1>
+      <h1>Host Events on hype</h1>
       <p>Organizer tools for publishing events, managing guest lists, and tracking split payouts are launching soon.</p>
       <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap;justify-content:center">
         <button class="dBookBtn" data-action="home">Explore Events ${icon('arrow')}</button>
@@ -372,7 +406,7 @@ booking.addEventListener('click', e => {
   else if(act === 'profileTab'){ deskState.profileTab = val; deskState.edit = false; deskState.err = ''; show('profile','none'); }
   else if(act === 'startEdit'){ deskState.edit = true; deskState.err = ''; show('profile','none'); }
   else if(act === 'cancelEdit'){ deskState.edit = false; deskState.err = ''; show('profile','none'); }
-  else if(act === 'notifyHost'){ popup('Host Event Updates', '<p>Thanks! We’ll notify you when organizer tools launch on Instant.</p>' + '<button class="primary" data-action="dismiss">Got it</button>'); }
+  else if(act === 'notifyHost'){ popup('Host Event Updates', '<p>Thanks! We’ll notify you when organizer tools launch on hype.</p>' + '<button class="primary" data-action="dismiss">Got it</button>'); }
 });
 
 booking.addEventListener('input', e => {
@@ -435,13 +469,19 @@ window.addEventListener('resize', () => {
 });
 
 function routeFromHash(){
+  if(location.hash === '#/login'){ window.InstantAuth?.openAuthPage('login', { preserveIntent: true }); return; }
+  if(location.hash === '#/signup'){ window.InstantAuth?.openAuthPage('signup', { preserveIntent: true }); return; }
   const target = hashMap[location.hash];
-  if(target){
-    data.loggedIn = true;
-    save();
-    if(!booking.open) booking.showModal();
-    show(target, 'root');
+  if(!target) return;
+  const protectedPages = ['saved','tickets','profile'];
+  const isAuthed = Boolean(window.InstantApiClient?.getSession()?.authenticated);
+  if(protectedPages.includes(target) && !isAuthed){
+    const hasHint = (() => { try { return localStorage.getItem('instant-session-hint') === '1'; } catch { return false; } })();
+    if(!hasHint){ window.InstantAuth?.openAuthPage('login', { returnTo: target }); return; }
   }
+  data.loggedIn = isAuthed;
+  if(!booking.open) booking.showModal();
+  show(target, 'root');
 }
 window.addEventListener('hashchange', routeFromHash);
 routeFromHash();

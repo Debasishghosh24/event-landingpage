@@ -1,14 +1,10 @@
 // This is a local sample account. No passwords, card numbers or contacts are collected.
 const booking = $('#booking'), view = $('#view'), sheet = $('#sheet');
-const me = ['Sarah Mo',1];
-const data = {loggedIn:false,saved:[],tickets:[
-  {event:0,qty:[1,0],total:1200,paid:1200,method:3,shares:[1200],id:'798701034828'},
-  {event:0,qty:[2,0],total:2400,paid:2400,method:4,shares:[2400],id:'798699522224'},
-  {event:0,qty:[1,1],total:3700,paid:1850,method:0,shares:[1850,1850],id:'221726345768'}
-],cards:[]};
+const me = ['Guest',1];
+const data = {loggedIn:false,saved:[],tickets:[],cards:[]};
 try {
   const saved = JSON.parse(sessionStorage.getItem('instant-demo-v3'));
-  if(saved) Object.assign(data,saved);
+  if(saved && Array.isArray(saved.cards)) data.cards = saved.cards;
 } catch { /* Embedded browsers can disable session storage. */ }
 function save(){
   try {sessionStorage.setItem('instant-demo-v3',JSON.stringify(data));} catch { /* Keep the tab usable. */ }
@@ -30,9 +26,13 @@ function renderSavedSection(){
     if(moreWrap) moreWrap.innerHTML = '';
     return;
   }
-  const clock = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  const clock = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
   const heart = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on?'#FF246B':'none'}" stroke="${on?'#FF246B':'#111'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  const catIco = cat => /tech|hack|ai|esport/i.test(cat)
+    ? `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3m6-3v3M9 20v3m6-3v3M1 9h3m-3 6h3m16-6h3m-3 6h3"/></svg>`
+    : `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
   const fallbacks = { Concert:'img/summer-fest.jpg', Music:'img/jazz.jpg', Esports:'img/esports.jpg', Hackathon:'img/college-org.jpg', Comedy:'img/comedy.jpg' };
+  grid.classList.toggle('has-3', visible.length >= 3);
   grid.innerHTML = visible.map(i => {
     const ev = listings[i], saved = isSaved(i);
     const [day='16', mon='JAN'] = (ev.date||'').split(' ');
@@ -40,13 +40,14 @@ function renderSavedSection(){
     const priceHTML = ev.price === 0 ? '<strong>Free</strong>' : `<strong>${money(ev.price)}</strong><span> / person</span>`;
     return `<article class="se-card">
       <div class="se-img">
-        <img src="${src}" alt="${ev.title}" loading="lazy" onerror="this.src='img/crowd.jpg'">
+        <img src="${src}" alt="${escapeHTML(ev.title)}" loading="lazy" onerror="this.src='img/crowd.jpg'">
         <div class="se-date"><b>${day}</b><span>${mon}</span></div>
-        <button class="se-fav" data-save-toggle="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove':'Save'} ${ev.title}">${heart(saved)}</button>
+        <button class="se-fav" data-save-toggle="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove':'Save'} ${escapeHTML(ev.title)}">${heart(saved)}</button>
+        <span class="se-cat">${catIco(ev.category)} ${escapeHTML(ev.category || 'Event')}</span>
       </div>
       <div class="se-info">
-        <h3>${ev.title}</h3>
-        <div class="se-meta"><span>${clock} ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
+        <h3>${escapeHTML(ev.title)}</h3>
+        <div class="se-meta"><span>${clock} ${escapeHTML(ev.time || 'TBA')}</span><span class="se-sep" aria-hidden="true">|</span><span>${icon('pin')} ${escapeHTML(ev.location)}</span></div>
       </div>
       <div class="se-perf" aria-hidden="true"></div>
       <div class="se-foot">
@@ -83,9 +84,21 @@ document.addEventListener('click', e => {
   }
   const openBtn = e.target.closest('[data-open-event]');
   if(openBtn){
-    const id = Number(openBtn.dataset.openEvent);
-    openApp({currentTarget: openBtn});
-    openEvent(id);
+    const idx = Number(openBtn.dataset.openEvent), ev = listings[idx];
+    if(!ev) return;
+    (async () => {
+      const api = window.InstantApiClient;
+      if(api?.getSession()?.status === 'checking' && window.InstantIntegration?.waitForInit){
+        await window.InstantIntegration.waitForInit();
+      }
+      if(!api?.getSession()?.authenticated){
+        window.InstantAuth?.setPendingBooking(ev);
+        window.InstantAuth?.openAuthPage('login', { isBookingIntent: true });
+        return;
+      }
+      openApp({currentTarget: openBtn});
+      openEvent(idx);
+    })();
     return;
   }
   const dlBtn = e.target.closest('[data-download-ticket]');
@@ -146,14 +159,17 @@ function renderTicketSection(){
   const rcptIco = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6M9 16h4"/></svg>`;
   const waves = `<svg class="tkt-waves" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true"><path d="M20 140C70 80 140 110 220 20M50 140C105 90 155 120 220 45M85 140C135 100 175 125 220 70" fill="none" stroke="#FFB5CD" stroke-width="1.4"/></svg>`;
   grid.innerHTML = data.tickets.map((t,i) => {
-    const ev = listings[t.event];
+    const ev = t._api ? { title: t._api.eventTitle, date: t._api.date, time: t._api.time, location: t._api.location, img: t._api.eventImg, art:'concert' } : listings[t.event];
+    if(!ev) return '';
+    const isPending = t._api && String(t._api.paymentStatus).toLowerCase() === 'pending';
     const splitLabel = t.shares.length > 1 ? `Split · ${t.shares.length} people` : 'Single payment';
-    const qrSvg = typeof ticketQR === 'function' ? ticketQR('INSTANT:'+t.id, 98) : ticketBars(t.id);
+    const badgeText = isPending ? 'Payment Pending' : `Confirmed · ${splitLabel}`;
+    const qrSvg = isPending ? '<div style="font-size:.7rem;font-weight:600;color:#9a3412;text-align:center;padding:8px">Payment Pending</div>' : (typeof ticketQR === 'function' ? ticketQR('INSTANT:'+t.id, 98) : ticketBars(t.id));
     return `<article class="tkt-card">
       <div class="tkt-top">
         ${photo(ev)}
         <div>
-          <span class="tkt-badge">${icon('ticket')} Confirmed · ${splitLabel}</span>
+          <span class="tkt-badge" ${isPending?'style="background:#fff7ed;color:#c2410c"':''}>${icon('ticket')} ${badgeText}</span>
           <h3>${ev.title}</h3>
           <div class="tkt-sub"><span>${icon('calendar')} ${ev.date} · ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
         </div>
@@ -164,32 +180,32 @@ function renderTicketSection(){
       </div>
       <div class="tkt-qr-panel">
         ${waves}
-        <button class="tkt-qr-box" data-expand-qr="${i}" aria-label="Expand QR code for ${ev.title}">${qrSvg}</button>
+        ${isPending ? `<div class="tkt-qr-box" style="cursor:default">${qrSvg}</div>` : `<button class="tkt-qr-box" data-expand-qr="${i}" aria-label="Expand QR code for ${ev.title}">${qrSvg}</button>`}
         <div class="tkt-perf" aria-hidden="true"></div>
         <div class="tkt-qr-info">
-          <strong>Scan at entry</strong>
+          <strong>${isPending ? 'Awaiting payment' : 'Scan at entry'}</strong>
           <span class="tkt-id-lbl">Ticket ID</span>
           <div class="tkt-id-row">
             <span class="tkt-id-val">${t.id}</span>
             <button class="tkt-copy" data-copy-id="${t.id}" aria-label="Copy ticket ID ${t.id}">${icon('copy')}</button>
           </div>
         </div>
-        <button class="tkt-expand" data-expand-qr="${i}" aria-label="Expand QR code">${expandIco}</button>
+        ${isPending ? '' : `<button class="tkt-expand" data-expand-qr="${i}" aria-label="Expand QR code">${expandIco}</button>`}
       </div>
       <div class="tkt-actions">
         <button class="tkt-btn-ghost" data-view-ticket="${i}">${rcptIco} View E-Receipt</button>
-        <button class="tkt-btn-dark" data-download-ticket="${i}">${dlIco} Download SVG</button>
+        <button class="tkt-btn-dark" data-download-ticket="${i}" ${isPending?'disabled':''}>${dlIco} Download SVG</button>
       </div>
     </article>`;
   }).join('');
 }
-const state = {page:'home',event:0,qty:[1,0],selected:[],shares:[],method:3,category:'All',query:'',ticket:0,all:false};
+const state = {page:'home',event:0,qty:[1,0],tierQty:{},selected:[],shares:[],method:3,category:'All',query:'',ticket:0,all:false};
 let historyStack = [], lastFocus = null;
 const current = () => listings[state.event];
 const total = () => totalCost(state.event,state.qty);
 const isSaved = i => data.saved.includes(i);
 const escapeHTML = s => s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const photo = event => `<div class="poster ${event.art}" role="img" aria-label="${event.title}"></div>`;
+const photo = event => !event ? '<div class="poster concert"></div>' : (event.img ? `<div class="poster" role="img" aria-label="${escapeHTML(event.title)}" style="background-image:url('${escapeHTML(event.img)}');background-size:cover;background-position:center"></div>` : `<div class="poster ${event.art || 'concert'}" role="img" aria-label="${escapeHTML(event.title)}"></div>`);
 save();
 const act = (action,label,cls='primary',attrs='') => `<button class="${cls}" data-action="${action}" ${attrs}>${label}</button>`;
 const ico = (action,name,label,extra='') => act(action,icon(name),'iconBtn',`aria-label="${label}" ${extra}`);
@@ -239,29 +255,63 @@ function discover(){
       ${act('filters',icon('filters'),'filterBtn',`aria-label="Filter events" aria-pressed="${state.category!=='All'}"`)}</div>
     ${content(results(),'eventResults')}${navBar()}`;
 }
+function tierListHTML(ev){
+  const tiers = ev.tiers || [];
+  if(!tiers.length) return '<p class="fine">Ticket tiers are currently unavailable for this event.</p>';
+  return tiers.map((t, idx) => {
+    const tid = t._id || String(idx);
+    const q = Number(state.tierQty[tid] || 0);
+    const avail = t.available != null ? Number(t.available) : 10;
+    const priceLabel = Number(t.ticketPrice) === 0 ? 'Free' : money(Number(t.ticketPrice));
+    const sub = avail > 0 ? `${avail} left${t.platformFee ? ` · +${money(t.platformFee)} fee` : ''}` : 'Sold out';
+    return `<div class="quantity"><div><b>${escapeHTML(t.ticketName || 'Standard')}</b><small>${sub}</small>
+      <strong>${priceLabel}</strong></div>
+      ${ico('minus','minus','Remove '+(t.ticketName||'ticket'),`data-tier-id="${escapeHTML(tid)}" ${q<=0?'disabled':''}`)}
+      <b data-tier-qty="${escapeHTML(tid)}">${q}</b>
+      ${ico('plus','plus','Add '+(t.ticketName||'ticket'),`data-tier-id="${escapeHTML(tid)}" ${q>=avail||avail<=0?'disabled':''}`)}</div>`;
+  }).join('');
+}
+function calcTierTotals(ev){
+  const tiers = ev.tiers || [];
+  let count = 0, subtotal = 0, fee = 0;
+  tiers.forEach((t, idx) => {
+    const q = Number(state.tierQty[t._id || String(idx)] || 0);
+    if(q > 0){
+      count += q;
+      subtotal += Number(t.ticketPrice || 0) * q;
+      fee += Number(t.platformFee || 0) * q;
+    }
+  });
+  return { count, subtotal, fee, payable: subtotal + fee };
+}
 function details(){
-  const event = current();
+  const event = current(), totals = calcTierTotals(event);
   return topbar('Event Details',saveButton(state.event)) + content(`
     ${photo(event)}<h3>${event.title}</h3><p>${event.text}</p>
-    <div class="infoRow">${icon('calendar')} ${event.date} · ${event.time} <b>${state.event===0?12:8} Going</b></div>
+    <div class="infoRow">${icon('calendar')} ${event.date} · ${event.time} <b>${event.going || 12} Going</b></div>
     <div class="infoRow pinkText">${icon('pin')} ${event.location}</div>
     <div class="host">${avatar(event.face)}<div><small>Organizer</small>${event.host}</div>${act('host','Message','chip')}</div>
-    ${['General Ticket','VIP Ticket'].map((title,i)=>`<div class="quantity"><div><small>${title}</small>
-      <strong>${money(i ? event.vip : event.price)}</strong></div>
-      ${ico('minus','minus','Remove '+title,`data-id="${i}"`)}
-      <b id="qty${i}">${state.qty[i]}</b>
-      ${ico('plus','plus','Add '+title,`data-id="${i}"`)}</div>`).join('')}
-    `, 'details') + bottom(`<div class="buyRow"><div aria-live="polite"><strong id="price">${money(total())}</strong>
-      <small>Total amount</small></div>${act('buy','Buy ticket','primary accent')}</div>`);
+    ${tierListHTML(event)}
+    `, 'details') + bottom(`<div class="buyRow"><div aria-live="polite"><strong id="price">${money(totals.payable)}</strong>
+      <small id="feeSummary">${totals.fee ? `Subtotal ${money(totals.subtotal)} + ${money(totals.fee)} fee` : 'Total amount'}</small></div>${act('buy','Buy ticket','primary accent',totals.count===0?'disabled':'')}</div>`);
 }
 function quantities(){
-  state.qty.forEach((qty,i) => {
-    $('#qty'+i).textContent = qty;
-    $('[data-action="minus"][data-id="'+i+'"]').disabled = qty===0;
-    $('[data-action="plus"][data-id="'+i+'"]').disabled = qty>=10;
+  const ev = current();
+  if(!ev?.tiers?.length) return;
+  if(!Object.keys(state.tierQty).length){
+    const firstAvail = ev.tiers.find(t => (t.available == null || t.available > 0));
+    if(firstAvail) state.tierQty[firstAvail._id || '0'] = 1;
+  }
+  ev.tiers.forEach((t, idx) => {
+    const tid = t._id || String(idx), q = Number(state.tierQty[tid] || 0), avail = t.available != null ? Number(t.available) : 10;
+    const qtyEl = $(`[data-tier-qty="${tid}"]`); if(qtyEl) qtyEl.textContent = q;
+    const mBtn = $(`[data-action="minus"][data-tier-id="${tid}"]`); if(mBtn) mBtn.disabled = q <= 0;
+    const pBtn = $(`[data-action="plus"][data-tier-id="${tid}"]`); if(pBtn) pBtn.disabled = q >= avail || avail <= 0;
   });
-  $('#price').textContent = money(total());
-  $('[data-action="buy"]').disabled = total()===0;
+  const totals = calcTierTotals(ev);
+  if($('#price')) $('#price').textContent = money(totals.payable);
+  if($('#feeSummary')) $('#feeSummary').textContent = totals.fee ? `Subtotal ${money(totals.subtotal)} + ${money(totals.fee)} fee` : 'Total amount';
+  if($('[data-action="buy"]')) $('[data-action="buy"]').disabled = totals.count === 0;
 }
 function listView(page){
   const tickets = page === 'tickets';
@@ -273,9 +323,13 @@ function listView(page){
     content(rows || `<div class="empty">${icon(tickets?'ticket':'save')}No ${tickets?'tickets':'saved events'} yet.${act('home','Discover events','textBtn')}</div>`)+navBar();
 }
 function profile(){
-  return topbar('Profile')+content(`<div class="accountPage">${avatar(me[1])}<h3>${me[0]}</h3><p>Demo account · Kolkata, India</p></div>
+  if(!data.loggedIn){
+    return topbar('Profile')+content(`<div class="accountPage"><h3>Guest Mode</h3><p>Log in to manage your tickets, saved events, and profile.</p><button class="primary accent" style="margin-top:16px" onclick="window.InstantAuth?.openAuthPage('login',{returnTo:'profile'})">Log in</button></div>`)+navBar();
+  }
+  const p = data.profile || {};
+  return topbar('Profile')+content(`<div class="accountPage">${typeof dAvatar==='function'?dAvatar(p.avatar,p.name):''}<h3>${escapeHTML(p.name||'Attendee')}</h3><p>${escapeHTML(p.email||'')}</p></div>
     ${act('tickets','My Tickets '+icon('next'),'option')}${act('saved','Saved Events '+icon('next'),'option')}
-    ${act('logout','Log out','primary')}<p class="fine">Sample bookings stay in this browser tab. No real account or payment is used.</p>`)+navBar();
+    ${act('logout','Log out','primary')}<p class="fine">Signed in with your Instant account.</p>`)+navBar();
 }
 const pages = {home:discover,details,profile,saved:()=>listView('saved'),tickets:()=>listView('tickets')};
 function show(name,mode='forward'){
@@ -323,16 +377,16 @@ function closeSheet(){
 }
 function resetQuery(){Object.assign(state,{query:'',category:'All',all:false});}
 function openEvent(i){
-  Object.assign(state,{event:i,qty:[1,0],selected:[],shares:[],method:3});
+  Object.assign(state,{event:i,qty:[1,0],tierQty:{},selected:[],shares:[],method:3});
   show('details');
 }
 function openApp(e){
-  data.loggedIn = true;
+  data.loggedIn = Boolean(window.InstantApiClient?.getSession()?.authenticated);
   save();
   booking.showModal();
   resetQuery();
   show('home','root');
-  if(e.currentTarget.dataset.enter==='featured') openEvent(0);
+  if(e.currentTarget?.dataset?.enter==='featured') openEvent(0);
   if(canAnimate()) gsap.fromTo(booking,{scale:.96,opacity:.6},{scale:1,opacity:1,duration:.38,overwrite:true});
 }
 $('.system',booking).innerHTML = statusLine();
@@ -356,7 +410,7 @@ const actions = {
     act('category',value+(value===state.category?icon('check'):''),'option',`data-value="${value}"`)).join('')),
   category:(i,btn)=>{state.category=btn.dataset.value;show('home','root');},
   quick:()=>popup('Quick booking',listings.map((event,i)=>eventLine(i)).join('')),
-  messages:()=>popup('Messages',`<p>Sarah, are you joining Convocation Fest this Saturday?</p>${eventLine(0)}`),
+  messages:()=>popup('Messages',`<p>Are you joining Convocation Fest this Saturday?</p>${eventLine(0)}`),
   alerts:()=>popup('Notifications',`<p>Your invitation to Convocation Fest is ready.</p>${eventLine(0)}`),
   host:()=>popup(current().host,`<p>Doors open 30 minutes before the event. Please bring your ticket.</p>${act('dismiss','Got it')}`),
   event:openEvent,
@@ -368,8 +422,8 @@ const actions = {
     else if(state.page==='saved') show('saved','root');
     else btn.outerHTML=saveButton(i);
   },
-  plus:i=>{state.qty[i]++;quantities();},
-  minus:i=>{state.qty[i]--;quantities();},
+  plus:(i,btn)=>{ const tid=btn?.dataset?.tierId; if(tid){ state.tierQty[tid]=(state.tierQty[tid]||0)+1; quantities(); } },
+  minus:(i,btn)=>{ const tid=btn?.dataset?.tierId; if(tid && state.tierQty[tid]>0){ state.tierQty[tid]--; quantities(); } },
   buy:()=>popup('Choose how to pay',act('partners','Split Bill','primary accent')+act('single','Single payment','primary light')),
   receipt:i=>{state.ticket=i;show('receipt');}
 };

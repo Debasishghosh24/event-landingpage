@@ -27,8 +27,8 @@ const icon = (id, solid = false) => {
   const weight = id === 'apple' ? 0 : ['bars','wifi','pause'].includes(id) ? 2.8 : 1.65;
   return `<svg aria-hidden="true" class="ic" viewBox="0 0 24 24" stroke="currentColor" stroke-width="${weight}" stroke-linejoin="round" stroke-linecap="round" fill="${fill ? 'currentColor' : 'none'}"><path d="${paths[id]}"/></svg>`;
 };
-const $ = (s, root = document) => root.querySelector(s);
-const all = (s, root = document) => [...root.querySelectorAll(s)];
+const $ = (s, root = document) => s instanceof Element ? s : (typeof s === 'string' ? root.querySelector(s) : null);
+const all = (s, root = document) => s instanceof Element ? [s] : (typeof s === 'string' ? [...root.querySelectorAll(s)] : (s ? [...s] : []));
 const avatar = n => `<img class="avatar" src="img/p${n}.webp" alt="">`;
 const wave = (length = 48) => Array.from({length}, (_,i) => {
   const height = 18 + 22 * (1 + Math.cos(.36 * i + 1.5)) + 27 * Math.abs(Math.sin(7.8 * i));

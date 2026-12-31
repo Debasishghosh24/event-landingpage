@@ -5,8 +5,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#079cc1">
-  <title>Instant — Book events. Share the moments instantly.</title>
-  <link rel="icon" href="img/instant.svg">
+  <title>hype — Book events. Share the moments.</title>
+  <link rel="icon" type="image/svg+xml" href="img/hype-favicon.svg">
+  <link rel="apple-touch-icon" href="img/hype-logo.png">
   <link rel="preload" as="font" href="600.ttf" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="devices.css">
@@ -15,6 +16,7 @@
   <link rel="stylesheet" href="features.css">
   <link rel="stylesheet" href="tickets.css">
   <link rel="stylesheet" href="saved-events.css">
+  <link rel="stylesheet" href="auth.css">
 </head>
 
 <body>
@@ -25,7 +27,7 @@
       </div>
       <nav aria-label="Main">
         <div class="navLinks">
-          <a href="#home" class="logo"><img src="img/instant.svg" alt="">Instant</a>
+          <a href="#home" class="logo"><img src="img/hype-logo.png" alt="hype"></a>
           <button id="menu" aria-controls="links" aria-label="Menu" aria-expanded="false" data-icon="menu"></button>
           <div id="links">
             <a href="#home">Home</a><a href="#features">Feature</a><a href="#savedEvents">Saved</a><a href="#myTickets">Tickets</a><a href="#story">Story</a>
@@ -189,7 +191,7 @@
         <h2 class="se-title">Keep your <strong>favourite <span class="se-events">events<svg class="se-under" viewBox="0 0 210 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11c52-7 132-9 202-4" stroke="#FF246B" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M24 18c48-5 112-6 164-3" stroke="#FF246B" stroke-width="3" stroke-linecap="round" fill="none"/></svg></span></strong> ready</h2>
         <div class="se-tabs" role="tablist" aria-label="Filter saved events">
           <button class="active" data-saved-tab="all" role="tab" aria-selected="true">All events</button>
-          <button data-saved-tab="saved" role="tab" aria-selected="false"><svg class="se-h" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Saved (<span id="savedCount">0</span>)</button>
+          <button data-saved-tab="saved" role="tab" aria-selected="false"><svg class="se-h" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg> Saved <span class="se-cnt" id="savedCount">0</span></button>
         </div>
         <div class="se-grid" id="savedGrid"></div>
         <div id="savedMoreWrap"></div>
@@ -197,7 +199,7 @@
     </section>
     <section id="myTickets">
       <h2 class="tkt-heading">Your Booked <strong><span class="tkt-u">E-Tickets<svg class="tkt-under" viewBox="0 0 210 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 11c52-7 132-9 202-4" stroke="#FF246B" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M24 18c48-5 112-6 164-3" stroke="#FF246B" stroke-width="3" stroke-linecap="round" fill="none"/></svg></span></strong></h2>
-      <div class="grid ticketGrid" id="ticketGrid"></div>
+      <instant-ticket-preview no-heading></instant-ticket-preview>
     </section>
     <section id="story">
       <small class="tag">Testimonials</small>
@@ -221,7 +223,7 @@
   </main>
   <footer>
     <div>
-      <a class="logo" href="#home"><img src="img/instant.svg" alt="">Instant</a>
+      <a class="logo" href="#home"><img src="img/hype-logo.png" alt="hype"></a>
       <p>Subscribe to our newsletter</p>
       <form id="newsletter"><input type="email" aria-label="Email address" required placeholder="Enter your email">
         <button aria-label="Subscribe" data-icon="arrow"></button>
@@ -232,7 +234,7 @@
     <div>Resources<a href="#steps">Split bills</a><button data-enter>Book tickets</button></div>
     <div>Download From<div class="badges"></div>
     </div>
-    <small>Instant © 2026. All Rights Reserved.</small>
+    <small>hype © 2026. All Rights Reserved.</small>
   </footer>
   <dialog id="notice" aria-labelledby="noticeTitle">
     <h3 id="noticeTitle"></h3>
@@ -248,6 +250,7 @@
     <button class="exit" aria-label="Close booking" data-action="close" data-icon="close"></button>
   </dialog>
   <dialog id="qrModal" aria-labelledby="qrMTitle"></dialog>
+  <section id="authPage" hidden aria-label="Authentication"></section>
   <div id="tktToast" role="status" aria-live="polite">Ticket ID copied</div>
   <script src="gsap.js"></script>
   <script src="ScrollTrigger.js"></script>
@@ -259,6 +262,17 @@
   <script src="checkout.js"></script>
   <script src="desktop.js"></script>
   <script src="features.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+  <script src="/runtime-config.js"></script>
+  <script src="api/config.js"></script>
+  <script src="api/client.js"></script>
+  <script src="api/endpoints.js"></script>
+  <script src="api/services.js"></script>
+  <script src="api/extra-services.js"></script>
+  <script src="api/payment.js"></script>
+  <script src="api/integration.js"></script>
+  <script src="auth.js"></script>
+  <script defer src="./ticket-preview.js"></script>
 </body>
 
 </html>

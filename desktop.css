@@ -10,10 +10,10 @@
   /* Sticky floating desktop navbar */
   .dNavWrap{position:sticky;top:0;z-index:5;padding:16px clamp(20px,3vw,48px) 8px;background:linear-gradient(var(--paper) 78%,transparent)}
   .dNav{max-width:1360px;margin:0 auto;background:#fff;border:1px solid #ececef;border-radius:100px;padding:8px 10px 8px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 6px 24px #1313150a}
-  .dNav .logo{font-size:1.3rem;gap:6px;flex-shrink:0}
-  .dNav .logo img{width:24px}
-  .dNavLinks{display:flex;align-items:center;gap:6px}
-  .dNavLinks button{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border-radius:99px;font-size:.94rem;font-weight:500;color:#55555a;transition:background-color .2s,color .2s}
+  .dNav .logo{font-size:1.25rem;gap:6px;flex-shrink:0;margin-right:8px}
+  .dNav .logo img{width:auto;height:28px}
+  .dNavLinks{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;white-space:nowrap}
+  .dNavLinks button{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:99px;font-size:.9rem;font-weight:500;color:#55555a;transition:background-color .2s,color .2s;white-space:nowrap}
   .dLiveDot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 3px #fc355829}
   .dHostPanel{max-width:860px}
   /* My Zone Recommendations */
