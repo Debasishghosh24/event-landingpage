@@ -1,0 +1,64 @@
+/* Compact 3-column styles for #myTickets & Expanded QR Modal */
+#myTickets{background:#F8F9FB;padding:44px 22px 50px}
+#myTickets .tkt-heading{font-size:clamp(1.8rem,3vw,2.85rem);font-weight:400;letter-spacing:-.04em;line-height:1.1;color:#111;margin:0 auto 24px;text-align:center}
+#myTickets .tkt-heading strong{font-weight:700}
+.tkt-u{position:relative;display:inline-block}
+.tkt-under{position:absolute;left:-2%;right:-2%;bottom:-10px;width:104%;height:15px;pointer-events:none}
+#myTickets .ticketGrid{max-width:1440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;text-align:left}
+.tkt-card{background:#fff;border-radius:19px;border:1px solid #ececf1;box-shadow:0 4px 16px #11111108;padding:16px;display:flex;flex-direction:column;gap:12px;transition:transform .25s ease,box-shadow .25s ease}
+.tkt-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #11111110}
+.tkt-top{display:flex;gap:12px;align-items:center}
+.tkt-top .poster{width:86px;height:86px;border-radius:14px!important;flex-shrink:0;background-size:cover;background-position:center}
+.tkt-badge{display:inline-flex;align-items:center;gap:5px;background:#FFF0F4;color:#FF3366;font-size:.75rem;font-weight:600;padding:3px 9px;border-radius:999px;margin-bottom:4px}
+.tkt-badge .ic{width:13px;height:13px}
+.tkt-top h3{font-size:1.25rem;font-weight:700;color:#111;margin:0 0 4px;letter-spacing:-.03em;line-height:1.15}
+.tkt-sub{display:flex;flex-direction:column;gap:3px;font-size:.86rem;color:#62626C}
+.tkt-sub span{display:inline-flex;align-items:center;gap:5px}
+.tkt-sub .ic{width:14px;height:14px;flex-shrink:0}
+.tkt-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-top:10px;border-top:1px solid #efeff3;font-size:.84rem;color:#62626C}
+.tkt-meta b{display:block;color:#111;font-size:.98rem;font-weight:700;margin-top:2px}
+/* Compact Pink Perforated QR Panel */
+.tkt-qr-panel{position:relative;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#FFF5F8 0%,#FFEAF1 100%);border:1px solid #FFB5CD;border-radius:14px;padding:10px 12px;min-height:118px;overflow:hidden}
+.tkt-waves{position:absolute;right:0;top:0;height:100%;width:58%;pointer-events:none;opacity:.45}
+.tkt-qr-box{position:relative;z-index:1;width:98px;height:98px;flex-shrink:0;background:#fff;border-radius:10px;padding:4px;box-shadow:0 4px 12px #ff336618;display:grid;place-items:center;cursor:pointer;transition:box-shadow .25s ease}
+.tkt-qr-box:hover{box-shadow:0 8px 18px #ff336629}
+.tkt-qr-box svg{width:100%;height:100%;display:block}
+.tkt-perf{position:relative;align-self:stretch;border-left:1.5px dashed #FFB5CD;margin:0}
+.tkt-perf:before,.tkt-perf:after{content:"";position:absolute;left:-8px;width:14px;height:14px;border-radius:50%;background:#fff;border:1px solid #FFB5CD}
+.tkt-perf:before{top:-18px}.tkt-perf:after{bottom:-18px}
+.tkt-qr-info{position:relative;z-index:1;flex:1;min-width:0}
+.tkt-qr-info strong{display:block;font-size:1.12rem;font-weight:700;color:#111;letter-spacing:-.025em;line-height:1.2;margin-bottom:4px}
+.tkt-id-lbl{display:block;font-size:.76rem;color:#62626C;margin-bottom:2px}
+.tkt-id-row{display:flex;align-items:center;gap:6px}
+.tkt-id-val{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:700;font-size:.94rem;color:#111;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.tkt-copy{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;color:#FF3366;transition:background-color .2s;flex-shrink:0}
+.tkt-copy:hover{background:#ff336614}
+.tkt-copy.copied{color:#16a34a;background:#ecfdf5}
+.tkt-expand{position:relative;z-index:1;width:40px;height:40px;border-radius:50%;background:#fff;color:#FF3366;display:grid;place-items:center;box-shadow:0 4px 12px #ff336624;flex-shrink:0;transition:transform .2s ease}
+.tkt-expand:hover{transform:scale(1.06)}
+/* Compact Bottom Actions */
+.tkt-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:auto}
+.tkt-actions button{height:41px;border-radius:999px;font-weight:600;font-size:.88rem;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background-color .2s}
+.tkt-btn-ghost{background:#f2f2f5;color:#111}
+.tkt-btn-ghost:hover{background:#e6e6eb}
+.tkt-btn-dark{background:#111;color:#fff;box-shadow:0 4px 12px #11111120}
+.tkt-btn-dark:hover{background:#27272c}
+/* Expanded QR Modal & Toast */
+#qrModal{border:none;border-radius:24px;padding:24px;width:min(92vw,420px);background:#fff;color:#111;box-shadow:0 24px 60px #1111112e;text-align:center;animation:qrPop .22s ease}
+#qrModal::backdrop{background:#11111673;backdrop-filter:blur(10px)}
+@keyframes qrPop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.qrM-head{display:flex;justify-content:space-between;align-items:flex-start;text-align:left;gap:12px;margin-bottom:14px}
+.qrM-head h3{font-size:1.25rem;margin:0 0 3px}.qrM-head small{color:#62626C;font-size:.84rem}
+.qrM-close{width:34px;height:34px;border-radius:50%;background:#f2f2f5;display:grid;place-items:center;flex-shrink:0}
+.qrM-box{background:#FFF5F8;border:1px solid #FFB5CD;border-radius:18px;padding:18px;margin-bottom:14px;display:grid;place-items:center}
+.qrM-box svg{width:min(260px,60vw);height:min(260px,60vw);background:#fff;border-radius:12px;padding:6px;box-shadow:0 6px 20px #ff336618}
+.qrM-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;font-size:.82rem;color:#62626C;padding:10px 0;border-block:1px solid #efeff3;margin-bottom:14px}
+.qrM-meta b{display:block;color:#111;margin-top:2px}
+#tktToast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.85rem;font-weight:600;box-shadow:0 10px 24px #0003;opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;z-index:50}
+#tktToast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1199px){#myTickets .ticketGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:767px){
+  #myTickets{padding:36px 16px}#myTickets .ticketGrid{grid-template-columns:1fr}
+  .tkt-qr-panel{flex-wrap:wrap;justify-content:center;text-align:center}.tkt-perf{display:none}.tkt-id-row{justify-content:center}
+}
+@media(prefers-reduced-motion:reduce){.tkt-card,.tkt-expand,#qrModal,#tktToast{transition:none!important;animation:none!important}}

@@ -1,7 +1,11 @@
 // This is a local sample account. No passwords, card numbers or contacts are collected.
 const booking = $('#booking'), view = $('#view'), sheet = $('#sheet');
 const me = ['Sarah Mo',1];
-const data = {loggedIn:false,saved:[],tickets:[{event:0,qty:[1,1],total:3700,paid:1850,method:0,shares:[1850,1850],id:'221726345768'}],cards:[]};
+const data = {loggedIn:false,saved:[],tickets:[
+  {event:0,qty:[1,0],total:1200,paid:1200,method:3,shares:[1200],id:'798701034828'},
+  {event:0,qty:[2,0],total:2400,paid:2400,method:4,shares:[2400],id:'798699522224'},
+  {event:0,qty:[1,1],total:3700,paid:1850,method:0,shares:[1850,1850],id:'221726345768'}
+],cards:[]};
 try {
   const saved = JSON.parse(sessionStorage.getItem('instant-demo-v3'));
   if(saved) Object.assign(data,saved);
@@ -12,44 +16,57 @@ function save(){
   if(typeof renderSavedSection === 'function') renderSavedSection();
   if(typeof renderTicketSection === 'function') renderTicketSection();
 }
-let savedTab = 'all';
+let savedTab = 'all', savedExpanded = false, lastSeLim = 0;
+function seLimit(){ return window.innerWidth < 768 ? 3 : window.innerWidth < 1024 ? 4 : 6; }
+window.addEventListener('resize', () => { const lim = seLimit(); if(lim !== lastSeLim){ lastSeLim = lim; renderSavedSection(); } });
 function renderSavedSection(){
-  const grid = $('#savedGrid'), count = $('#savedCount');
+  const grid = $('#savedGrid'), count = $('#savedCount'), moreWrap = $('#savedMoreWrap');
   if(!grid) return;
   count.textContent = data.saved.length;
-  const items = savedTab === 'saved' ? data.saved : listings.map((_,i)=>i);
-  if(!items.length){
-    grid.innerHTML = `<div class="savedEmpty">${icon('save')}<p>No saved events yet. Tap the bookmark icon on any event to keep it here.</p><button class="black" data-saved-tab="all">Browse all events</button></div>`;
+  const allItems = savedTab === 'saved' ? data.saved : listings.map((_,i)=>i);
+  const limit = seLimit(), visible = savedExpanded ? allItems : allItems.slice(0, limit);
+  if(!allItems.length){
+    grid.innerHTML = `<div class="se-empty"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="#FF246B" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><p>No saved events yet. Tap the heart on any event to keep it ready.</p><button class="black" data-saved-tab="all">Explore Events</button></div>`;
+    if(moreWrap) moreWrap.innerHTML = '';
     return;
   }
-  grid.innerHTML = items.map(i => {
+  const clock = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+  const heart = on => `<svg viewBox="0 0 24 24" width="20" height="20" fill="${on?'#FF246B':'none'}" stroke="${on?'#FF246B':'#111'}" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`;
+  const fallbacks = { Concert:'img/summer-fest.jpg', Music:'img/jazz.jpg', Esports:'img/esports.jpg', Hackathon:'img/college-org.jpg', Comedy:'img/comedy.jpg' };
+  grid.innerHTML = visible.map(i => {
     const ev = listings[i], saved = isSaved(i);
-    return `<article class="savedCard">
-      <div class="savedMedia">
-        ${photo(ev)}
-        <span class="savedCat">${ev.category}</span>
-        <button class="savedPin" data-save-toggle="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove bookmark for':'Save'} ${ev.title}">${icon('save',saved)}</button>
+    const [day='16', mon='JAN'] = (ev.date||'').split(' ');
+    const src = ev.img || fallbacks[ev.category] || 'img/crowd.jpg';
+    const priceHTML = ev.price === 0 ? '<strong>Free</strong>' : `<strong>${money(ev.price)}</strong><span> / person</span>`;
+    return `<article class="se-card">
+      <div class="se-img">
+        <img src="${src}" alt="${ev.title}" loading="lazy" onerror="this.src='img/crowd.jpg'">
+        <div class="se-date"><b>${day}</b><span>${mon}</span></div>
+        <button class="se-fav" data-save-toggle="${i}" aria-pressed="${saved}" aria-label="${saved?'Remove':'Save'} ${ev.title}">${heart(saved)}</button>
       </div>
-      <div class="savedMeta">
+      <div class="se-info">
         <h3>${ev.title}</h3>
-        <p>${ev.text}</p>
-        <div class="savedInfo">
-          <span>${icon('calendar')} ${ev.date} · ${ev.time}</span>
-          <span>${icon('pin')} ${ev.location}</span>
-        </div>
+        <div class="se-meta"><span>${clock} ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
       </div>
-      <div class="savedFoot">
-        <div><strong>${money(ev.price)}</strong><small>per General ticket</small></div>
-        <button class="black" data-open-event="${i}">Book Ticket ${icon('arrow')}</button>
+      <div class="se-perf" aria-hidden="true"></div>
+      <div class="se-foot">
+        <div class="se-price">${priceHTML}</div>
+        <button class="se-book" data-open-event="${i}">${icon('ticket')} Book now</button>
       </div>
     </article>`;
   }).join('');
+  if(moreWrap){
+    const rem = allItems.length - limit;
+    moreWrap.innerHTML = rem > 0 ? `<button class="se-more" data-saved-more aria-expanded="${savedExpanded}">${savedExpanded?'Show less':`Show ${rem} more events`} <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>` : '';
+  }
 }
 document.addEventListener('click', e => {
+  const more = e.target.closest('[data-saved-more]');
+  if(more){ savedExpanded = !savedExpanded; renderSavedSection(); return; }
   const tab = e.target.closest('[data-saved-tab]');
   if(tab){
-    savedTab = tab.dataset.savedTab;
-    all('.savedTabs button').forEach(b => {
+    savedTab = tab.dataset.savedTab; savedExpanded = false;
+    all('.se-tabs button').forEach(b => {
       const on = b.dataset.savedTab === savedTab;
       b.classList.toggle('active', on);
       b.setAttribute('aria-selected', String(on));
@@ -83,8 +100,40 @@ document.addEventListener('click', e => {
     openApp({currentTarget: viewBtn});
     state.ticket = idx;
     show('receipt','root');
+    return;
+  }
+  const copyBtn = e.target.closest('[data-copy-id]');
+  if(copyBtn){
+    const id = copyBtn.dataset.copyId;
+    navigator.clipboard?.writeText(id).catch(()=>{});
+    copyBtn.classList.add('copied');
+    copyBtn.innerHTML = icon('check');
+    const toast = $('#tktToast');
+    if(toast){ toast.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(()=>toast.classList.remove('show'), 2000); }
+    setTimeout(()=>{ copyBtn.classList.remove('copied'); copyBtn.innerHTML = icon('copy'); }, 2000);
+    return;
+  }
+  const expBtn = e.target.closest('[data-expand-qr]');
+  if(expBtn){
+    const idx = Number(expBtn.dataset.expandQr), t = data.tickets[idx], ev = t && listings[t.event], m = $('#qrModal');
+    if(!t || !m) return;
+    m.innerHTML = `
+      <div class="qrM-head"><div><h3 id="qrMTitle">${ev.title}</h3><small>${ev.date} · ${ev.time}</small></div>
+        <button class="qrM-close" onclick="this.closest('dialog').close()" aria-label="Close QR modal">${icon('close')}</button></div>
+      <div class="qrM-box">${ticketQR('INSTANT:'+t.id, 280)}</div>
+      <div class="tkt-id-row" style="justify-content:center;margin-bottom:12px">
+        <span class="tkt-id-val">${t.id}</span>
+        <button class="tkt-copy" data-copy-id="${t.id}" aria-label="Copy ticket ID">${icon('copy')}</button>
+      </div>
+      <div class="qrM-meta"><div>Admission<b>${ticketCount(t.qty)}</b></div><div>Venue<b>${ev.location}</b></div></div>
+      <div class="tkt-actions">
+        <button class="tkt-btn-ghost" onclick="this.closest('dialog').close()">Close</button>
+        <button class="tkt-btn-dark" data-download-ticket="${idx}">Download SVG</button>
+      </div>`;
+    m.showModal();
   }
 });
+$('#qrModal')?.addEventListener('click', e => { if(e.target === e.currentTarget) e.currentTarget.close(); });
 function renderTicketSection(){
   const grid = $('#ticketGrid');
   if(!grid) return;
@@ -92,26 +141,44 @@ function renderTicketSection(){
     grid.innerHTML = `<div class="savedEmpty">${icon('ticket')}<p>No tickets booked yet. Pick an event to get your instant e-ticket.</p><button class="black" data-enter>Book an event</button></div>`;
     return;
   }
+  const expandIco = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-6 6M3 21l6-6"/></svg>`;
+  const dlIco = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`;
+  const rcptIco = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6M9 16h4"/></svg>`;
+  const waves = `<svg class="tkt-waves" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true"><path d="M20 140C70 80 140 110 220 20M50 140C105 90 155 120 220 45M85 140C135 100 175 125 220 70" fill="none" stroke="#FFB5CD" stroke-width="1.4"/></svg>`;
   grid.innerHTML = data.tickets.map((t,i) => {
     const ev = listings[t.event];
     const splitLabel = t.shares.length > 1 ? `Split · ${t.shares.length} people` : 'Single payment';
-    return `<article class="ticketCard">
-      <div class="ticketTop">
+    const qrSvg = typeof ticketQR === 'function' ? ticketQR('INSTANT:'+t.id, 98) : ticketBars(t.id);
+    return `<article class="tkt-card">
+      <div class="tkt-top">
         ${photo(ev)}
         <div>
-          <span class="ticketBadge">${icon('ticket')} Confirmed · ${splitLabel}</span>
+          <span class="tkt-badge">${icon('ticket')} Confirmed · ${splitLabel}</span>
           <h3>${ev.title}</h3>
-          <div class="savedInfo"><span>${icon('calendar')} ${ev.date} · ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
+          <div class="tkt-sub"><span>${icon('calendar')} ${ev.date} · ${ev.time}</span><span>${icon('pin')} ${ev.location}</span></div>
         </div>
       </div>
-      <div class="ticketMeta">
+      <div class="tkt-meta">
         <div>Admission<b>${ticketCount(t.qty)}</b></div>
         <div>Your Share<b>${money(t.paid)} via ${methods[t.method]}</b></div>
       </div>
-      <div class="ticketStub">${ticketBars(t.id)}<small>${t.id}</small></div>
-      <div class="ticketActions">
-        <button class="ticketGhost" data-view-ticket="${i}">View E-Receipt</button>
-        <button class="black" data-download-ticket="${i}">Download SVG ${icon('arrow')}</button>
+      <div class="tkt-qr-panel">
+        ${waves}
+        <button class="tkt-qr-box" data-expand-qr="${i}" aria-label="Expand QR code for ${ev.title}">${qrSvg}</button>
+        <div class="tkt-perf" aria-hidden="true"></div>
+        <div class="tkt-qr-info">
+          <strong>Scan at entry</strong>
+          <span class="tkt-id-lbl">Ticket ID</span>
+          <div class="tkt-id-row">
+            <span class="tkt-id-val">${t.id}</span>
+            <button class="tkt-copy" data-copy-id="${t.id}" aria-label="Copy ticket ID ${t.id}">${icon('copy')}</button>
+          </div>
+        </div>
+        <button class="tkt-expand" data-expand-qr="${i}" aria-label="Expand QR code">${expandIco}</button>
+      </div>
+      <div class="tkt-actions">
+        <button class="tkt-btn-ghost" data-view-ticket="${i}">${rcptIco} View E-Receipt</button>
+        <button class="tkt-btn-dark" data-download-ticket="${i}">${dlIco} Download SVG</button>
       </div>
     </article>`;
   }).join('');

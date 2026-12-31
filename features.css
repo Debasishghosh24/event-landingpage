@@ -1,0 +1,99 @@
+/* Scoped styles for #features Bento Grid */
+#features{background:#F8F8FA;padding:clamp(48px,5vw,76px) 2.5% clamp(56px,6vw,92px);text-align:center}
+#features .fb-wrap{max-width:1460px;margin:0 auto}
+#features .fb-title{font-size:clamp(1.9rem,3.6vw,3.65rem);font-weight:400;letter-spacing:-.045em;line-height:1.12;color:#121216;margin:0 auto clamp(28px,3.2vw,48px)}
+#features .fb-title strong{font-weight:700}
+.fb-smarter{position:relative;display:inline-block}
+.fb-sparks{position:absolute;right:-24px;top:-8px;width:24px;height:20px;pointer-events:none}
+.fb-under{position:absolute;left:-2%;right:-2%;bottom:-12px;width:104%;height:18px;pointer-events:none}
+.fb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch;text-align:left}
+.fb-card{background:#fff;border-radius:30px;border:1px solid #ececf1;box-shadow:0 8px 28px #12121608;padding:clamp(22px,2.1vw,30px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;min-height:290px}
+.fb-copy h3,#features .fb-copy h3{font-size:clamp(1.3rem,1.65vw,1.65rem);font-weight:700;letter-spacing:-.035em;color:#121216;margin:0 0 6px}
+.fb-copy p,#features .fb-copy p{font-size:clamp(.92rem,1vw,1.05rem);color:#51515B;margin:0}
+/* Card 1: Instant Payments */
+.fb-pay-art{position:relative;height:200px;margin-top:10px}
+.fb-glow{position:absolute;left:12%;right:12%;bottom:6px;height:38px;background:radial-gradient(closest-side,#fc246638,transparent);filter:blur(10px)}
+.fb-orbit{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.fb-star{position:absolute;width:22px;height:22px;z-index:4}.fb-star.s1{left:12%;bottom:26px}.fb-star.s2{right:18%;top:14px;width:26px;height:26px}
+.fb-pcard{position:absolute;width:54%;aspect-ratio:1.58;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:flex-start;box-shadow:0 16px 30px #12121626;transition:transform .4s ease}
+.fb-pcard.dark{left:12%;top:16px;background:linear-gradient(135deg,#2d2d35,#121216);transform:rotate(-8deg);z-index:1}
+.fb-pcard.pink{left:30%;top:44px;background:linear-gradient(135deg,#FF6893,#FC2466);transform:rotate(-4deg);z-index:3;box-shadow:0 18px 34px #fc246640}
+.fb-c1:hover .fb-pcard.dark{transform:rotate(-11deg) translateY(-4px)}
+.fb-c1:hover .fb-pcard.pink{transform:rotate(-2deg) translateY(-4px)}
+.fb-chip{width:28px;height:20px;border-radius:5px;background:linear-gradient(135deg,#f3f4f6,#cbd5e1);opacity:.9}
+.fb-nfc{color:#ffffffcc;font-size:.8rem;font-weight:700;letter-spacing:1px}
+.fb-coin{position:absolute;right:11%;bottom:14px;width:68px;height:68px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#FFACC7,#FC2466 65%,#c9134c);box-shadow:0 12px 24px #fc24664d,inset 0 2px 4px #ffffff99;display:grid;place-items:center;z-index:4}
+.fb-coin span{width:50px;height:50px;border-radius:50%;border:2px solid #ffffff66;display:grid;place-items:center;color:#fff;font-size:1.7rem;font-weight:700}
+/* Card 2: Light & Dark Mode (Center Span) */
+.fb-center{grid-column:2;grid-row:1/span 2;background:linear-gradient(170deg,#FFACC7 0%,#FF6893 46%,#FC326D 100%);border-color:transparent;text-align:center;align-items:center;justify-content:flex-start;padding-bottom:0;gap:16px}
+.fb-center .fb-copy h3,#features .fb-center .fb-copy h3{font-size:clamp(1.5rem,1.9vw,1.95rem)}
+.fb-rings{position:absolute;inset:0;background:radial-gradient(circle at 50% 62%,transparent 34%,#ffffff26 34.3%,transparent 34.6%,transparent 48%,#ffffff22 48.3%,transparent 48.6%,transparent 62%,#ffffff1a 62.3%,transparent 62.6%);pointer-events:none}
+.fb-toggle{position:relative;z-index:3;display:inline-flex;background:#16161b;border-radius:99px;padding:4px;box-shadow:0 12px 26px #1212162b}
+.fb-toggle button{width:52px;height:36px;border-radius:99px;display:grid;place-items:center;transition:background-color .3s,color .3s}
+.fb-toggle button[data-theme-btn="light"]{background:#fff;color:#FC2466}
+.fb-toggle button[data-theme-btn="dark"]{color:#fff}
+.fb-center[data-phone-mode="dark"] .fb-toggle button[data-theme-btn="light"]{background:transparent;color:#ffffff99}
+.fb-center[data-phone-mode="dark"] .fb-toggle button[data-theme-btn="dark"]{background:#2a2a33;color:#fff}
+.fb-phone{position:relative;z-index:2;width:78%;max-width:340px;height:445px;margin-top:4px;margin-bottom:-24px;border-radius:38px 38px 0 0;border:8px solid #18181d;border-bottom:0;background:#fff;box-shadow:0 24px 48px #12121640,0 0 0 1.5px #52525b;overflow:hidden;text-align:left}
+.fb-screen{position:absolute;inset:0;padding:12px 14px;display:flex;flex-direction:column;gap:10px;font-size:.76rem}
+.fb-light-layer{background:#fff;color:#121216}
+.fb-dark-layer{background:#141419;color:#fff;clip-path:inset(0 0 0 50%);transition:clip-path .48s cubic-bezier(.4,0,.2,1)}
+.fb-center[data-phone-mode="light"] .fb-dark-layer{clip-path:inset(0 0 0 100%)}
+.fb-center[data-phone-mode="dark"] .fb-dark-layer{clip-path:inset(0 0 0 0%)}
+.fb-pstatus{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.7rem}
+.fb-pisland{width:76px;height:18px;border-radius:99px;background:#09090b}
+.fb-pnav{display:flex;justify-content:space-between;align-items:center;color:#FC2466;font-weight:700;font-size:1rem}
+.fb-pnav span{display:flex;gap:8px;color:inherit}.fb-dark-layer .fb-pnav span{color:#fff}
+.fb-puser{text-align:center}
+.fb-puser img{width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2px solid #FC2466}
+.fb-puser b{font-size:1rem}
+.fb-pacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:.62rem}
+.fb-pacts div{background:#f5f5f7;border-radius:10px;padding:7px 2px}.fb-dark-layer .fb-pacts div{background:#23232b;color:#e4e4e7}
+.fb-pacts .on{background:#ffe8ef;color:#FC2466;font-weight:600}.fb-dark-layer .fb-pacts .on{background:#3a1928;color:#ff85ab}
+.fb-pbtn{background:#FC2466;color:#fff;text-align:center;padding:9px;border-radius:99px;font-weight:600;font-size:.78rem}
+.fb-pspend{background:#f8f8fa;border-radius:16px;padding:10px 12px;margin-top:2px}.fb-dark-layer .fb-pspend{background:#1d1d24}
+.fb-pspend small{display:block;color:#71717a;font-size:.66rem}.fb-pspend b{font-size:1.15rem}
+.fb-pbars{display:flex;align-items:flex-end;gap:5px;height:54px;margin-top:8px}
+.fb-pbars i{flex:1;border-radius:4px;background:linear-gradient(180deg,#FC2466,#FF6893)}
+/* Card 3: Smart Bill Splitting */
+.fb-split-box{background:#fff;border:1px solid #ececf1;border-radius:20px;padding:16px 18px;box-shadow:0 8px 24px #1212160a;margin-top:14px}
+.fb-split-head{display:flex;justify-content:space-between;align-items:center;font-size:1rem;margin-bottom:12px}
+.fb-segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:16px}
+.fb-segs i{height:12px;border-radius:4px;background:var(--c);display:block}
+.fb-split-users{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.fb-split-users img{width:54px;height:54px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:3px solid}
+.fb-split-users span{font-size:.82rem;font-weight:600;color:#121216}
+/* Card 4: Balances & Receipts */
+.fb-tkt-wrap{position:relative;height:185px;margin-top:10px;display:grid;place-items:center}
+.fb-tkt-back{position:absolute;width:82%;height:128px;border-radius:18px;background:linear-gradient(135deg,#FFACC7,#ffdce7);transform:rotate(-8deg) translate(-8px,8px);box-shadow:0 12px 24px #fc246624}
+.fb-tkt-front{position:relative;width:86%;border-radius:18px;background:#fff;box-shadow:0 14px 32px #fc246628,0 2px 8px #1212160d;transform:rotate(-3deg);overflow:hidden;transition:transform .35s ease}
+.fb-c4:hover .fb-tkt-front{transform:rotate(-1deg) translateY(-3px)}
+.fb-tkt-top{background:linear-gradient(90deg,#FC2466,#FF6893);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:.95rem}
+.fb-tkt-top span{display:inline-flex;align-items:center;gap:6px}
+.fb-tkt-bot{position:relative;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fb-tkt-bot:before,.fb-tkt-bot:after{content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 1px #ececf1}
+.fb-tkt-bot:before{left:-9px}.fb-tkt-bot:after{right:-9px}
+.fb-tkt-bars{flex:1;height:44px;background:repeating-linear-gradient(90deg,#121216 0 2px,transparent 2px 5px,#121216 5px 8px,transparent 8px 10px)}
+.fb-paid{display:inline-flex;align-items:center;gap:4px;background:#ecfdf5;border:1.5px solid #34d399;color:#15803d;font-weight:700;font-size:.86rem;padding:6px 12px;border-radius:10px;transform:rotate(-4deg)}
+/* Card 5: Event-Based Expenses */
+.fb-ev-card{border-radius:20px;overflow:hidden;border:1px solid #ececf1;box-shadow:0 8px 24px #1212160a;margin-top:14px;background:#fff}
+.fb-ev-card>img{width:100%;height:142px;object-fit:cover;display:block}
+.fb-ev-foot{padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.fb-ev-foot b{font-size:1.02rem;color:#121216}
+.fb-ev-faces{display:flex}
+.fb-ev-faces img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-10px}
+.fb-ev-faces img:first-child{margin-left:0}
+/* Tablet & Mobile Responsive */
+@media(max-width:1023px){
+  .fb-grid{grid-template-columns:repeat(2,1fr)}
+  .fb-center{grid-column:1/-1;grid-row:auto}
+}
+@media(max-width:767px){
+  .fb-grid{grid-template-columns:1fr}
+  .fb-title{white-space:normal}
+  .fb-phone{width:86%;height:410px}
+  .fb-split-users img{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .fb-pcard,.fb-tkt-front,.fb-dark-layer,.fb-toggle button{transition:none!important}
+}
