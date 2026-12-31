@@ -1,9 +1,9 @@
 // Centralized API configuration for TSC Event Attendee API.
 (function(global){
   const overrides = global.INSTANT_CONFIG || {};
-  const isLocalProxy = location.hostname === 'localhost' && location.port === '8081' && !overrides.API_BASE_URL;
+  const isSameOriginProxy = (location.hostname === 'localhost' && location.port === '8081') || (location.hostname.endsWith('.vercel.app') && location.hostname !== 'tsc-event.vercel.app');
   const isLocalApi = location.hostname === 'localhost' && overrides.USE_LOCAL_API === true;
-  const BASE_URL = (overrides.API_BASE_URL || (isLocalProxy ? '/api/v1' : isLocalApi ? 'http://localhost:8989/api/v1' : 'https://tsc-event.vercel.app/api/v1')).replace(/\/+$/, '');
+  const BASE_URL = (overrides.API_BASE_URL || (isSameOriginProxy && !isLocalApi ? '/api/v1' : isLocalApi ? 'http://localhost:8989/api/v1' : 'https://tsc-event.vercel.app/api/v1')).replace(/\/+$/, '');
   const STATUS_ERRORS = {
     400: 'Invalid request. Please check your details.',
     401: 'Your session has expired. Please sign in again.',

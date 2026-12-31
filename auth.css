@@ -19,7 +19,7 @@
 .auth-box{width:100%;max-width:390px;text-align:left}
 .auth-tkt{width:42px;height:34px;margin-bottom:10px;color:#FA345D}
 .auth-box h1{font-size:34px;font-weight:700;letter-spacing:-.045em;line-height:1.1;margin:0 0 6px;color:#111114}
-.auth-box h1 span{color:#FA345D}
+.auth-box h1 span{display:inline;color:#FA345D}
 .auth-sub{color:#71717A;font-size:15px;margin:0 0 20px}
 .auth-field{display:block;margin-bottom:16px}
 .auth-field>span{display:block;font-size:14px;font-weight:600;color:#111114;margin-bottom:6px}
