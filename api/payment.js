@@ -2,20 +2,47 @@
 (function(global){
   const { getSession } = global.InstantApiClient;
   const { CheckoutService } = global.InstantServices;
-  const cfg = global.InstantApiConfig;
+  const attempts = new Map();
+  function getAttempt(key){
+    if(attempts.has(key)) return attempts.get(key);
+    let attempt;
+    try { attempt = JSON.parse(sessionStorage.getItem(key)); } catch {}
+    if(!attempt?.idempKey) attempt = { idempKey: 'chk-' + crypto.randomUUID() };
+    saveAttempt(key,attempt);
+    return attempt;
+  }
+  function saveAttempt(key,attempt){
+    if(attempt) attempts.set(key,attempt);
+    else attempts.delete(key);
+    try {
+      if(attempt) sessionStorage.setItem(key,JSON.stringify(attempt));
+      else sessionStorage.removeItem(key);
+    } catch {}
+  }
   let activeCheckout = false, lastPending = null;
 
   const fmtInr = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+  function ensureBookingOpen(){
+    if(typeof booking !== 'undefined' && booking && !booking.open){
+      booking.showModal();
+      if(typeof show === 'function' && typeof state !== 'undefined'){
+        show(state.page || 'details', 'none');
+      }
+    }
+  }
+
   function showUnavailableModal(){
+    ensureBookingOpen();
     popup('Payment Unavailable', `
       <p style="margin:8px 0 18px;color:#51515B">Online payment is temporarily unavailable. Please try again later.</p>
       <button class="primary light" data-action="dismiss">Close</button>
     `);
   }
 
-  function showProcessingModal(ev, qty, label){
-    popup('Preparing your payment', `
+  function showProcessingModal(ev, qty, label, confirming=false){
+    ensureBookingOpen();
+    popup(confirming ? 'Confirming your payment' : 'Reserving your tickets', `
       <div style="display:grid;place-items:center;margin:10px 0 14px">
         <div style="width:36px;height:36px;border:3px solid #ffe4ec;border-top-color:#FF3366;border-radius:50%;animation:rzpSpin .75s linear infinite"></div>
       </div>
@@ -27,7 +54,21 @@
     `, false);
   }
 
-  function showSuccessModal(ev, label, qty, paidPaise){
+  function showSuccessModal(ev, label, qty, paidPaise, ids){
+    const owner = getSession().user?._id;
+    let ready = global.InstantIntegration.loadUserBookings(true,ids);
+    actions.purchasePass = async (_,btn) => {
+      btn.disabled=true;
+      await ready;
+      if(!owner || owner!==getSession().user?._id || !btn.isConnected)return;
+      const idx=data.tickets.findIndex(t=>ids.includes(t._api?.bookingId));
+      if(idx<0){ ready=global.InstantIntegration.loadUserBookings(true,ids); btn.disabled=false; global.InstantIntegration.toast('Pass unavailable. Refresh My Tickets or contact the organizer.'); return; }
+      closeSheet();
+      state.ticket=idx;
+      state.purchaseIds=ids;
+      show('receipt','root');
+    };
+    ensureBookingOpen();
     popup('Booking Confirmed', `
       <div style="width:48px;height:48px;border-radius:50%;background:#ecfdf5;color:#16a34a;display:grid;place-items:center;margin:0 auto 12px">${icon('check')}</div>
       <div class="group" style="text-align:left;margin-bottom:16px">
@@ -37,20 +78,21 @@
         <div class="summaryRow"><span>Tickets</span><b>${qty} × ${escapeHTML(label)}</b></div>
         <div class="summaryRow"><span>Amount Paid</span><b>${paidPaise ? fmtInr(paidPaise) : 'Free'}</b></div>
       </div>
-      <button class="primary accent" data-action="tickets">View My Tickets</button>
-      <button class="primary light" data-action="receipt" data-id="0">View E-Receipt</button>
+      <button class="primary accent" data-action="purchasePass">View this booking</button>
+      <button class="primary light" data-action="tickets">All my tickets</button>
     `);
   }
 
   function showPendingModal(pending){
-    popup('Payment Pending', `
-      <p style="margin:6px 0 12px;color:#51515B">Your booking was reserved and is awaiting payment completion.</p>
+    ensureBookingOpen();
+    popup(pending.proof ? 'Confirmation Pending' : 'Payment Pending', `
+      <p style="margin:6px 0 12px;color:#51515B">${pending.proof ? 'Payment details received. Retry confirmation without paying again.' : 'Your booking was reserved and is awaiting payment completion.'}</p>
       <div class="group" style="text-align:left;margin-bottom:16px">
         <div class="summaryRow"><span>Event</span><b>${escapeHTML(pending.ev.title)}</b></div>
         <div class="summaryRow"><span>Tickets</span><b>${pending.qty} × ${escapeHTML(pending.tier.ticketName || 'Standard')}</b></div>
-        <div class="summaryRow"><span>Amount Due</span><b>${fmtInr(pending.payment.amount)}</b></div>
+        <div class="summaryRow"><span>${pending.proof ? 'Order total' : 'Amount Due'}</span><b>${fmtInr(pending.payment.amount)}</b></div>
       </div>
-      <button class="primary accent" id="rzpResumeBtn">Continue Payment</button>
+      <button class="primary accent" id="rzpResumeBtn">${pending.proof ? 'Retry confirmation' : 'Continue Payment'}</button>
       <button class="primary light" id="rzpCheckBtn">Check Payment Status</button>
       <button class="primary light" data-action="dismiss" style="margin-top:8px">Close</button>
     `);
@@ -59,6 +101,7 @@
   }
 
   function showFailedModal(pending, reason){
+    ensureBookingOpen();
     popup('Payment Failed', `
       <p style="margin:6px 0 16px;color:#51515B">${escapeHTML(reason || 'Your payment could not be completed. No amount was charged.')}</p>
       ${pending ? '<button class="primary accent" id="rzpRetryBtn">Retry Payment</button>' : ''}
@@ -72,7 +115,7 @@
     try {
       const b = await CheckoutService.getBookingById(bookingId);
       await global.InstantIntegration.loadUserBookings();
-      if(String(b?.paymentStatus).toLowerCase() === 'paid' || String(b?.booking_status).toLowerCase() === 'confirmed'){
+      if(['paid','completed'].includes(String(b?.paymentStatus).toLowerCase()) || String(b?.booking_status).toLowerCase() === 'confirmed'){
         show('tickets', 'root');
       } else {
         global.InstantIntegration.toast('Payment is still pending.');
@@ -82,11 +125,34 @@
     }
   }
 
+  async function confirmPaid(pending){
+    if(pending.confirming) return;
+    pending.confirming = true;
+    showProcessingModal(pending.ev,pending.qty,pending.label,true);
+    try {
+      if(pending.items.length > 1){
+        await CheckoutService.confirmMultipleBookings({
+          ...pending.proof, updates: pending.bookingIds.map(bookingId => ({ bookingId }))
+        },pending.idempKey);
+      } else {
+        await CheckoutService.confirmBooking({ ...pending.proof, bookingId:pending.bookingId },pending.idempKey);
+      }
+      saveAttempt(pending.storageKey,null);
+      lastPending = null;
+      showSuccessModal(pending.ev,pending.label,pending.qty,pending.payment.amount,pending.bookingIds);
+    } catch (err) {
+      showPendingModal(pending);
+      global.InstantIntegration.toast(err.message || 'Confirmation pending. Retry confirmation without paying again.');
+    } finally { pending.confirming = false; }
+  }
+
   function openRazorpay(pending){
-    if(!global.Razorpay || !cfg.RAZORPAY_KEY_ID){ showUnavailableModal(); return; }
+    if(getSession().user?._id !== pending.userId) return showFailedModal(null,'Sign in with the account that started this booking.');
+    if(pending.proof) return confirmPaid(pending);
+    if(!global.Razorpay || !pending.key?.startsWith('rzp_test_')) return showUnavailableModal();
     const user = getSession().user || {};
     const rzp = new global.Razorpay({
-      key: cfg.RAZORPAY_KEY_ID,
+      key: pending.key,
       amount: pending.payment.amount,
       currency: pending.payment.currency || 'INR',
       order_id: pending.payment.id,
@@ -94,43 +160,27 @@
       description: pending.ev.title,
       prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
       theme: { color: '#FF3366' },
-      handler: async (resp) => {
-        showProcessingModal(pending.ev, pending.qty, pending.label);
-        try {
-          await CheckoutService.verifyPayment({
-            razorpay_order_id: resp.razorpay_order_id,
-            razorpay_payment_id: resp.razorpay_payment_id,
-            razorpay_signature: resp.razorpay_signature
-          });
-          if(pending.items.length > 1){
-            await CheckoutService.confirmMultipleBookings({
-              transactionId: resp.razorpay_payment_id,
-              updates: pending.bookingIds.map((id, i) => ({
-                bookingId: id,
-                platformfee: Number(pending.items[i]?.tier.platformFee || 0)
-              }))
-            });
-          } else {
-            await CheckoutService.confirmBooking({
-              bookingId: pending.bookingId,
-              transactionId: resp.razorpay_payment_id,
-              platformfee: Number(pending.items[0].tier.platformFee || 0) * pending.qty
-            });
-          }
-          lastPending = null;
-          await global.InstantIntegration.loadUserBookings();
-          showSuccessModal(pending.ev, pending.label, pending.qty, pending.payment.amount);
-        } catch {
-          showPendingModal(pending);
-          global.InstantIntegration.toast('Payment received. Confirming your booking...');
+      handler: resp => {
+        if(resp.razorpay_order_id !== pending.payment.id || !resp.razorpay_payment_id || !resp.razorpay_signature){
+          return showFailedModal(null,'Payment reference mismatch. Check your bookings before trying again.');
         }
+        pending.proof = {
+          razorpay_order_id:resp.razorpay_order_id,
+          razorpay_payment_id:resp.razorpay_payment_id,
+          razorpay_signature:resp.razorpay_signature
+        };
+        saveAttempt(pending.storageKey,{idempKey:pending.idempKey,proof:pending.proof});
+        return confirmPaid(pending);
       },
-      modal: { ondismiss: () => showPendingModal(pending) }
+      modal: { ondismiss: () => { if(!pending.proof) showPendingModal(pending); } }
     });
     rzp.on('payment.failed', (resp) => {
       showFailedModal(pending, resp?.error?.description || 'Payment was declined.');
     });
     closeSheet();
+    if(typeof booking !== 'undefined' && booking?.open){
+      booking.close();
+    }
     rzp.open();
   }
 
@@ -155,10 +205,10 @@
     const qty = items.reduce((a, b) => a + b.qty, 0);
     const label = items.map(x => x.tier.ticketName || 'Standard').join(' + ');
     const isFree = items.every(x => Number(x.tier.ticketPrice) === 0) || ev.isTicketed === false;
-    if(!isFree && (!cfg.RAZORPAY_KEY_ID || !global.Razorpay)){ showUnavailableModal(); return; }
+    if(!isFree && !global.Razorpay){ showUnavailableModal(); return; }
 
     const sig = items.map(x => `${x.tier._id}:${x.qty}`).join(',');
-    if(lastPending && lastPending.eventId === ev.id && lastPending.sig === sig){
+    if(lastPending && lastPending.userId === s.user._id && lastPending.eventId === ev.id && lastPending.sig === sig){
       showPendingModal(lastPending);
       return;
     }
@@ -167,9 +217,14 @@
     activeCheckout = true;
     if(buyBtn) buyBtn.disabled = true;
     showProcessingModal(ev, qty, label);
-    const idempKey = 'chk-' + (crypto.randomUUID ? crypto.randomUUID() : Date.now());
     try {
-      const receipt = 'inst-' + Date.now();
+      const config = await CheckoutService.checkoutConfig();
+      if(config?.testMode !== true || !config.key?.startsWith('rzp_test_')){
+        throw Error('Booking stopped. Connect the local Razorpay test backend before buying tickets.');
+      }
+      const storageKey = JSON.stringify(['test-checkout',config.key,s.user._id,ev.id,sig]);
+      const {idempKey,proof} = getAttempt(storageKey);
+      const receipt = idempKey;
       const res = items.length > 1
         ? await CheckoutService.createMultipleBookings({
             userId: s.user._id, receipt,
@@ -180,12 +235,18 @@
           }, idempKey);
       const bookingIds = Array.isArray(res?.result) ? res.result.map(r => r._id) : [res?.result?._id];
       const bookingId = bookingIds[0];
+      if(!bookingIds.length || bookingIds.some(id => !id)) throw Error('The API did not return a booking ID.');
       if(!res.payment){
-        await global.InstantIntegration.loadUserBookings();
-        showSuccessModal(ev, label, qty, 0);
+        if(!isFree) throw Error('Paid booking has no payment order. Check your bookings.');
+        saveAttempt(storageKey,null);
+        showSuccessModal(ev, label, qty, 0, bookingIds);
         return;
       }
-      lastPending = { bookingId, bookingIds, eventId: ev.id, sig, ev, tier: items[0].tier, items, label, qty, payment: res.payment };
+      if(res.key !== config.key || !res.payment.id?.startsWith('order_') || res.payment.currency !== 'INR' ||
+         !Number.isSafeInteger(res.payment.amount) || res.payment.amount <= 0 || (proof && proof.razorpay_order_id !== res.payment.id)){
+        throw Error('The payment order does not match this test account. Check your booking before retrying.');
+      }
+      lastPending = { key:res.key, idempKey, storageKey, proof, userId:s.user._id, bookingId, bookingIds, eventId: ev.id, sig, ev, tier: items[0].tier, items, label, qty, payment: res.payment };
       openRazorpay(lastPending);
     } catch (err){
       showFailedModal(null, err.message || 'Could not start checkout.');

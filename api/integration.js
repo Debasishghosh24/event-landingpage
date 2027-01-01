@@ -56,6 +56,7 @@
     if(!ev?.id) return;
     try {
       const uid = getSession().user?._id;
+      if(uid) void CheckoutService.checkoutConfig().catch(()=>{});
       const res = await DiscoveryService.viewEventForUsers(ev.id, uid);
       if(res?.result){
         const updated = adapters.adaptEvent(res.result);
@@ -69,24 +70,34 @@
 
   // Load user bookings into #myTickets and #/tickets (deduplicated)
   let bookingsPromise = null;
-  async function loadUserBookings(){
+  async function loadUserBookings(refresh=false, bookingIds){
+    if(refresh && bookingsPromise) await bookingsPromise;
     if(bookingsPromise) return bookingsPromise;
     const s = getSession();
     if(!s.authenticated){ data.tickets = []; if(typeof renderTicketSection === 'function') renderTicketSection(); return; }
     bookingsPromise = (async () => {
       try {
-        const res = await AccountService.getBookings({ page: 1, limit: 10 });
-        if(!getSession().authenticated) return;
-        const arr = Array.isArray(res?.result) ? res.result : [];
-        data.tickets = arr.map(b => {
+        const records = new Map();
+        for(let page=1;;page++){
+          const res=await AccountService.tickets(page,bookingIds);
+          if(s.user._id !== getSession().user?._id) return;
+          for(const pass of res.result || []) records.set(pass.passId,pass);
+          if(!res.hasMore) break;
+        }
+        if(!getSession().authenticated || s.user._id !== getSession().user._id) return;
+        const arr = Array.from(records.values());
+        const loaded = arr.map(b => {
           const ab = adapters.adaptBooking(b);
           let evIdx = listings.findIndex(e => e.id === ab.eventId);
           if(evIdx < 0){
             evIdx = listings.length;
             listings.push({ id: ab.eventId, title: ab.eventTitle, img: ab.eventImg, art:'concert', date: ab.date, time: ab.time, location: ab.location, price: ab.paid || 0, vip: ab.paid || 0, category:'Event', tiers:[] });
           }
-          return { event: evIdx, qty:[ab.ticketsCount, 0], total: ab.paid ?? 0, paid: ab.paid ?? 0, method: 4, shares:[ab.paid ?? 0], id: ab.bookingId, _api: ab };
+          return { event: evIdx, qty:[ab.ticketsCount, 0], total: ab.paid ?? 0, paid: ab.paid ?? 0, method: 4, shares:[ab.paid ?? 0], id: b.passNumber, _api: ab };
         });
+        data.tickets = bookingIds
+          ? [...loaded,...data.tickets.filter(t=>!bookingIds.includes(t._api?.bookingId))]
+          : loaded;
         if(typeof renderTicketSection === 'function') renderTicketSection();
         if(booking.open && state.page === 'tickets') show('tickets', 'none');
       } catch (err){
@@ -207,12 +218,16 @@
           address: $('#pLoc')?.value.trim(),
           phone: $('#pPhone')?.value.trim()
         });
-        if(res?.result) setSession(res.result, s.token, 900);
+        const active = getSession();
+        if(res?.result && active.user?._id === s.user._id) {
+          setSession(res.result, active.token, Math.max(1, (active.expiresAt - Date.now()) / 1000));
+        }
         toast('Profile updated');
       } catch (err){ toast(err.message); }
     }
   });
 
+  let restoring = getSession().status === 'checking';
   onAuthChange(s => {
     data.loggedIn = s.authenticated;
     try { if(s.authenticated) localStorage.setItem('instant-session-hint','1'); else if(s.status==='guest') localStorage.removeItem('instant-session-hint'); } catch {}
@@ -226,10 +241,17 @@
       });
     } else if(s.status === 'guest'){
       data.profile = null;
+      data.tickets = [];
+      if(typeof renderTicketSection === 'function') renderTicketSection();
     }
     all('.login').forEach(btn => btn.textContent = s.authenticated ? 'Events' : 'Log in');
     if(booking.open && ['home','zone','live','hostEvent','saved','tickets','profile','details'].includes(state.page)){
       show(state.page, 'none');
+    }
+    if(restoring && s.status !== 'checking'){
+      restoring = false;
+      if(s.authenticated) void loadUserBookings();
+      else if(['#/saved','#/tickets','#/profile'].includes(location.hash)) global.InstantAuth?.openAuthPage('login', { returnTo: location.hash.slice(2) });
     }
   });
 
@@ -239,21 +261,8 @@
     let hasHint = false;
     try { hasHint = localStorage.getItem('instant-session-hint') === '1'; } catch {}
     if(!hasHint) return;
-    const seq = global.InstantApiClient.getAuthSeq();
-    const tok = await AuthService.refresh();
-    if(tok && global.InstantApiClient.getAuthSeq() === seq + 1){
-      try {
-        const me = await AuthService.me();
-        if(me?.result){
-          const merged = Object.assign({}, getSession().user || {}, me.result);
-          setSession(merged, tok, 900);
-        }
-        await loadUserBookings();
-      } catch {}
-    } else if(!tok){
-      try { localStorage.removeItem('instant-session-hint'); } catch {}
-      if(['#/saved','#/tickets','#/profile'].includes(location.hash)) global.InstantAuth?.openAuthPage('login', { returnTo: location.hash.slice(2) });
-    }
+    await AuthService.refresh();
+    if(bookingsPromise) await bookingsPromise;
   })();
 
   global.InstantIntegration = { loadUpcomingEvents, loadUserBookings, openAuthDrawer, toast, waitForInit: () => initPromise };

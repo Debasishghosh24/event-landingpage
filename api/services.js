@@ -138,6 +138,8 @@
   // 3. Account (6)
   const AccountService = {
     getDetails: () => request(EP.USER_DETAILS(), { auth:true }),
+    tickets: (page,bookingIds) => request('/user/tickets?page=' + page, {method:'POST', auth:true, body:bookingIds ? {bookingIds} : undefined}),
+    design: id => request('/user/tickets/' + encodeURIComponent(id) + '/design', {auth:true}),
     getBookings: (q = {}) => request(EP.USER_BOOKINGS(q), { auth:true }),
     getProfileWithBookings: (q = {}) => request(EP.USER_PROFILE_BOOKINGS(q)),
     updateProfile: (userId, fields) => request(EP.UPDATE_PROFILE(userId), { method:'PATCH', body:fields }),
@@ -146,17 +148,25 @@
   };
 
   // 4. Checkout (9)
+  let configRequest, configUntil=0;
   const CheckoutService = {
+    checkoutConfig(){
+      if(!configRequest || Date.now()>=configUntil){
+        configUntil=Date.now()+30000;
+        configRequest=request('/payment/checkout-config').catch(err=>{configUntil=0;throw err;});
+      }
+      return configRequest;
+    },
     createBooking: (payload, idempotencyKey) => request(EP.CREATE_BOOKING(), {
-      method:'POST', body:payload, headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}
+      method:'POST', auth:true, body:payload, headers: { 'Idempotency-Key': idempotencyKey }
     }),
     createMultipleBookings: (payload, idempotencyKey) => request(EP.CREATE_MULTI_BOOKING(), {
-      method:'POST', body:payload, headers: idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}
+      method:'POST', auth:true, body:payload, headers: { 'Idempotency-Key': idempotencyKey }
     }),
     createPaymentOrder: payload => request(EP.CREATE_ORDER(), { method:'POST', body:payload }),
     verifyPayment: payload => request(EP.VERIFY_PAYMENT(), { method:'POST', body:payload }),
-    confirmBooking: payload => request(EP.CONFIRM_BOOKING(), { method:'PATCH', body:payload }),
-    confirmMultipleBookings: payload => request(EP.CONFIRM_MULTI_BOOKING(), { method:'PATCH', body:payload }),
+    confirmBooking: (payload,key) => request(EP.CONFIRM_BOOKING(), { method:'PATCH', auth:true, body:payload, headers:{'Idempotency-Key':key} }),
+    confirmMultipleBookings: (payload,key) => request(EP.CONFIRM_MULTI_BOOKING(), { method:'PATCH', auth:true, body:payload, headers:{'Idempotency-Key':key} }),
     getUserBookings: userId => request(EP.GET_USER_BOOKINGS(userId)),
     getBookingById: bookingId => request(EP.GET_BOOKING_BY_ID(bookingId)),
     refundBooking: bookingId => request(EP.REFUND_BOOKING(), { method:'PATCH', body:{ bookingId } })

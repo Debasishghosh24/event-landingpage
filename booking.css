@@ -1,4 +1,30 @@
 /* Full-viewport responsive app UI across mobile and laptop. */
+/* Razorpay mounts outside #booking. Keep its mobile frame at viewport size
+   without overriding the SDK's visibility or dismissal behavior. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  body .razorpay-container {
+    position: fixed !important;
+    inset: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+  }
+  body .razorpay-container iframe.razorpay-checkout-frame {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    transform: none !important;
+    border: 0;
+  }
+}
 #booking{--inset:clamp(20px,4vw,40px);--line:#efeff1;--muted:#77777d;color:#141414;background:#fff;overflow:hidden;width:100%;height:100dvh;max-height:100dvh;max-width:100%;font-size:1rem;letter-spacing:-.026em;text-align:left;border-radius:0}
 #booking::backdrop{background:#fff}
 .shell{position:relative;height:100%;background:#fff;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;padding-top:env(safe-area-inset-top)}

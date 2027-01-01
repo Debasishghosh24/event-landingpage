@@ -44,7 +44,30 @@ function ticketBars(id){
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${x+10} 44" width="100%" height="66" role="img" aria-label="Demo ticket ${id}">${rects}</svg>`;
 }
+function passQR(t,size){
+  const raw=t._api?._raw;
+  if(!raw) return ticketQR('INSTANT:'+t.id,size);
+  if(!raw.qr) return raw.checkedIn?'Checked in':'Unavailable';
+  return '<img alt="Entry QR" width="'+size+'" height="'+size+'" src="'+raw.qr+'">';
+}
+async function displayAssignedPass(t,container){
+  if(!container || !t._api?._raw?.qr)return;
+  try{
+    const design=await window.InstantServices.AccountService.design(t._api._raw.passId);
+    if(!container.isConnected || !design.html || !design.width || !design.height)return;
+    const frame=document.createElement('iframe');
+    frame.title='Event entry ticket';
+    frame.setAttribute('sandbox','');
+    frame.referrerPolicy='no-referrer';
+    frame.srcdoc='<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; img-src data: https:; style-src &apos;unsafe-inline&apos; https:; font-src data: https:">'+design.html;
+    const scale=Math.min(1,container.clientWidth/design.width);
+    frame.style.cssText='border:0;display:block;transform-origin:0 0;width:'+design.width+'px;height:'+design.height+'px;transform:scale('+scale+')';
+    container.style.cssText='overflow:hidden;height:'+design.height*scale+'px';
+    container.replaceChildren(frame);
+  }catch{ /* The separate entry QR remains usable if the artwork fails. */ }
+}
 function downloadTicket(ticket){
+  if(ticket._api && !ticket._api._raw.qr)return;
   const event = listings[ticket.event];
   const fields = [
     ['Date and time',event.date+' · '+event.time],['Location',event.location],
@@ -61,9 +84,9 @@ function downloadTicket(ticket){
     ${fields.map(([label,value],i)=>`<g transform="translate(55,${238+i*50})" font-size="20">
       <text fill="#656568">${label}</text><text x="490" text-anchor="end">${value}</text></g>`).join('')}
     <path d="M55 538H545" stroke="#aaa" stroke-dasharray="5 6"/>
-    <g transform="translate(215,552)">${typeof ticketQR==='function'?ticketQR('INSTANT:'+ticket.id,170):ticketBars(ticket.id)}</g>
+    <g transform="translate(215,552)">${ticket._api ? `<image href="${ticket._api._raw.qr}" width="170" height="170"/>` : passQR(ticket,170)}</g>
     <text x="300" y="744" font-size="18" text-anchor="middle" letter-spacing="4">${ticket.id}</text>
-    <text x="300" y="768" fill="#bc2651" font-size="15" text-anchor="middle">DEMO TICKET · NOT VALID FOR ENTRY</text></g></svg>`;
+    <text x="300" y="768" fill="#bc2651" font-size="15" text-anchor="middle">${ticket._api?'ENTRY PASS':'DEMO TICKET'}</text></g></svg>`;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
   link.download = 'hype-Ticket-'+ticket.id+'.svg';

@@ -164,15 +164,14 @@ function TicketCard(t, idx){
   const strip = /vip/i.test(ticketName) ? 'VIP ACCESS' : /early/i.test(ticketName) ? 'EARLY BIRD' : /premium/i.test(ticketName) ? 'PREMIUM PASS' : 'GENERAL ACCESS';
   const shortVenue = (ev.location || 'Venue TBA').split(',').slice(0, 2).join(', ');
   const venueHead = (ev.location || '').split(',')[0] || '';
-  const shortId = String(t.id || '').length > 10 ? String(t.id).slice(-7).toUpperCase() : t.id;
+  const shortId = t._api?._raw?.passNumber || String(t.id || '').length <= 10 ? t.id : String(t.id).slice(-7).toUpperCase();
   const icoClock = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
   const icoUsers = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>`;
   const icoMail = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>`;
   const cancelSvg = `<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E11D48" stroke-width="1.8" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4z"/><path d="m10 10 4 4m0-4-4 4"/></svg>`;
   const waves = `<svg class="mtk-waves" viewBox="0 0 220 140" preserveAspectRatio="none" aria-hidden="true"><path d="M20 140C70 80 140 110 220 20M50 140C105 90 155 120 220 45M85 140C135 100 175 125 220 70" fill="none" stroke="#fff" stroke-width="1.5"/></svg>`;
-  const qrPayload = String(t._api?._raw?.qrCode || t.id);
   const boxHTML = status === 'confirmed'
-    ? `<button type="button" class="mtk-box qr" data-action="receipt" data-id="${idx}" aria-label="View ticket QR">${typeof window.ticketQR==='function'?window.ticketQR(qrPayload, 92):''}</button>`
+    ? `<button type="button" class="mtk-box qr" data-action="receipt" data-id="${idx}" aria-label="View ticket QR">${passQR(t,82)}</button>`
     : status === 'cancelled' ? `<div class="mtk-box cancelled">${cancelSvg}<span>Cancelled</span></div>`
     : status === 'pending' ? `<div class="mtk-box pending">${icoClock}<span>Pending</span></div>`
     : status === 'used' ? `<div class="mtk-box used">${icon('check')}<span>Used</span></div>`
@@ -188,14 +187,14 @@ function TicketCard(t, idx){
       <div class="mtk-item">${icon('pin')}<div><span>Venue</span><b>${escapeHTML(shortVenue)}</b></div></div>
       <div class="mtk-item">${icon('calendar')}<div><span>Date</span><b>${escapeHTML(ev.date || 'TBA')}</b></div></div>
       <div class="mtk-item">${icoClock}<div><span>Time</span><b>${escapeHTML(ev.time || 'TBA')}</b></div></div>
-      <div class="mtk-item">${icoUsers}<div><span>Admission</span><b>${escapeHTML(ticketCount(t.qty))}</b></div></div>
+      <div class="mtk-item">${icoUsers}<div><span>Admission</span><b>${escapeHTML(t._api ? '1 seat' : ticketCount(t.qty))}</b></div></div>
       <div class="mtk-item">${icoMail}<div><span>Email</span><b>${escapeHTML(p.email || '—')}</b></div></div>
       <div class="mtk-item">${icon('ticket')}<div><span>Ticket type</span><b>${escapeHTML(ticketName)}</b></div></div>
     </div>
     <div class="mtk-perf" aria-hidden="true"><i></i><i></i></div>
     <div class="mtk-stub">
       ${boxHTML}
-      <div class="mtk-holder"><b>${escapeHTML(p.name || 'Attendee')}</b><small title="#${escapeHTML(t.id)}">#${escapeHTML(shortId)}</small></div>
+      <div class="mtk-holder"><b>${escapeHTML(t._api?._raw?.participantName || p.name || 'Attendee')}</b><small title="#${escapeHTML(t.id)}">#${escapeHTML(shortId)}</small>${t._api?'<small>Booking #'+escapeHTML(t._api.bookingId.slice(-7).toUpperCase())+'</small>':''}</div>
       <div class="mtk-strip"><span>${escapeHTML(strip)}</span></div>
     </div>
   </article>`;

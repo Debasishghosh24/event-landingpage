@@ -159,7 +159,7 @@
         const meRes = await AuthService.me();
         if(meRes?.result) loginUser = Object.assign({}, loginUser || {}, meRes.result);
       } catch {}
-      if(loginUser) setSession(loginUser, getSession().token, 900);
+      if(loginUser && getSession().user?._id === loginUser._id) setSession(loginUser, getSession().token, 900);
 
       // Render destination modal BEFORE hiding #authPage so zero landing-page flash occurs
       const intent = getPendingBooking();

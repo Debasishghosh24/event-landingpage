@@ -91,6 +91,10 @@ document.addEventListener('click', e => {
       if(api?.getSession()?.status === 'checking' && window.InstantIntegration?.waitForInit){
         await window.InstantIntegration.waitForInit();
       }
+      if(api?.getSession()?.status === 'checking'){
+        window.InstantIntegration?.toast('Reconnecting to your account. Please try again shortly.');
+        return;
+      }
       if(!api?.getSession()?.authenticated){
         window.InstantAuth?.setPendingBooking(ev);
         window.InstantAuth?.openAuthPage('login', { isBookingIntent: true });
@@ -133,7 +137,7 @@ document.addEventListener('click', e => {
     m.innerHTML = `
       <div class="qrM-head"><div><h3 id="qrMTitle">${ev.title}</h3><small>${ev.date} · ${ev.time}</small></div>
         <button class="qrM-close" onclick="this.closest('dialog').close()" aria-label="Close QR modal">${icon('close')}</button></div>
-      <div class="qrM-box">${ticketQR('INSTANT:'+t.id, 280)}</div>
+      <div class="qrM-box">${passQR(t, 280)}</div>
       <div class="tkt-id-row" style="justify-content:center;margin-bottom:12px">
         <span class="tkt-id-val">${t.id}</span>
         <button class="tkt-copy" data-copy-id="${t.id}" aria-label="Copy ticket ID">${icon('copy')}</button>
@@ -163,8 +167,8 @@ function renderTicketSection(){
     if(!ev) return '';
     const isPending = t._api && String(t._api.paymentStatus).toLowerCase() === 'pending';
     const splitLabel = t.shares.length > 1 ? `Split · ${t.shares.length} people` : 'Single payment';
-    const badgeText = isPending ? 'Payment Pending' : `Confirmed · ${splitLabel}`;
-    const qrSvg = isPending ? '<div style="font-size:.7rem;font-weight:600;color:#9a3412;text-align:center;padding:8px">Payment Pending</div>' : (typeof ticketQR === 'function' ? ticketQR('INSTANT:'+t.id, 98) : ticketBars(t.id));
+    const badgeText = t._api?._raw?.checkedIn ? 'Checked in' : t._api?.bookingStatus==='expired'?'Expired': isPending ? 'Payment Pending' : `Confirmed · ${splitLabel}`;
+    const qrSvg = isPending ? '<div style="font-size:.7rem;font-weight:600;color:#9a3412;text-align:center;padding:8px">Payment Pending</div>' : (typeof ticketQR === 'function' ? passQR(t, 98) : ticketBars(t.id));
     return `<article class="tkt-card">
       <div class="tkt-top">
         ${photo(ev)}
@@ -317,7 +321,7 @@ function listView(page){
   const tickets = page === 'tickets';
   const rows = tickets ? data.tickets.map((ticket,i) => {
     const event = listings[ticket.event];
-    return act('receipt',`${photo(event)}<span>${event.title}<small>${event.date} · ${ticketCount(ticket.qty)}</small></span>${icon('next')}`,'ticketLine',`data-id="${i}"`);
+    return act('receipt',`${photo(event)}<span>${event.title}<small>${event.date} · ${ticket._api ? escapeHTML(ticket.id) : ticketCount(ticket.qty)}</small></span>${icon('next')}`,'ticketLine',`data-id="${i}"`);
   }).join('') : data.saved.map(eventCard).join('');
   return topbar(tickets ? 'My Tickets' : 'Saved Events')+
     content(rows || `<div class="empty">${icon(tickets?'ticket':'save')}No ${tickets?'tickets':'saved events'} yet.${act('home','Discover events','textBtn')}</div>`)+navBar();
@@ -347,6 +351,7 @@ function show(name,mode='forward'){
   const useDesk = typeof isDesktop === 'function' && isDesktop() && deskPages[name];
   booking.classList.toggle('isDesk', Boolean(useDesk));
   view.innerHTML = useDesk ? deskPages[name]() : pages[name]();
+  if(name==='receipt') void displayAssignedPass(data.tickets[state.ticket],view.querySelector('[data-pass-design]'));
   if(useDesk && typeof syncHash === 'function') syncHash(name);
   if(name==='details') quantities();
   if(name==='partners') syncPartners();
@@ -402,7 +407,7 @@ const actions = {
   close:()=>booking.close(),dismiss:closeSheet,back:()=>show('home','back'),
   home:()=>{resetQuery();show('home','root');},
   zone:()=>show('zone','root'),live:()=>show('live','root'),hostEvent:()=>{deskState.err='';show('hostEvent','root');},
-  saved:()=>show('saved','root'),tickets:()=>show('tickets','root'),profile:()=>show('profile','root'),
+  saved:()=>show('saved','root'),tickets:()=>{show('tickets','root');void window.InstantIntegration?.loadUserBookings();},profile:()=>show('profile','root'),
   logout:()=>{data.loggedIn=false;save();booking.close();},
   all:()=>{state.all=!state.all;$('.eventResults').innerHTML=results();},
   clear:()=>{resetQuery();show('home','root');},
@@ -425,7 +430,7 @@ const actions = {
   plus:(i,btn)=>{ const tid=btn?.dataset?.tierId; if(tid){ state.tierQty[tid]=(state.tierQty[tid]||0)+1; quantities(); } },
   minus:(i,btn)=>{ const tid=btn?.dataset?.tierId; if(tid && state.tierQty[tid]>0){ state.tierQty[tid]--; quantities(); } },
   buy:()=>popup('Choose how to pay',act('partners','Split Bill','primary accent')+act('single','Single payment','primary light')),
-  receipt:i=>{state.ticket=i;show('receipt');}
+  receipt:i=>{state.purchaseIds=null;state.ticket=i;show('receipt');}
 };
 booking.addEventListener('click', e => {
   if(e.target === booking) return booking.close();

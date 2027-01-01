@@ -2,10 +2,11 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const PORT = 8081;
-const ROOT = path.resolve('event-landingpage');
-const TARGET = 'https://tsc-event.vercel.app';
+const ROOT = fileURLToPath(new URL('.', import.meta.url));
+const TARGET = 'http://127.0.0.1:8989';
 const MIME = {
   '.html':'text/html; charset=utf-8', '.css':'text/css; charset=utf-8',
   '.js':'application/javascript; charset=utf-8', '.mjs':'application/javascript; charset=utf-8',
@@ -13,24 +14,10 @@ const MIME = {
   '.png':'image/png', '.jpg':'image/jpeg', '.webp':'image/webp', '.ttf':'font/ttf', '.webm':'video/webm'
 };
 
-function readPublicEnv(){
-  const pub = { RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID || '' };
-  for(const file of ['.env', '.env.example']){
-    const envPath = path.join(ROOT, file);
-    if(!pub.RAZORPAY_KEY_ID && fs.existsSync(envPath)){
-      for(const line of fs.readFileSync(envPath, 'utf8').split(/\r?\n/)){
-        const m = line.match(/^\s*RAZORPAY_KEY_ID\s*=\s*(.+?)\s*$/);
-        if(m) pub.RAZORPAY_KEY_ID = m[1].replace(/^['"]|['"]$/g, '');
-      }
-    }
-  }
-  return pub;
-}
-
 http.createServer(async (req, res) => {
   const pathname = (req.url || '/').split('?')[0];
   if(pathname === '/runtime-config.js'){
-    const cfg = readPublicEnv();
+    const cfg = { API_BASE_URL: '/api/v1' };
     res.writeHead(200, { 'Content-Type':'application/javascript; charset=utf-8', 'Cache-Control':'no-store' });
     res.end(`window.INSTANT_CONFIG = Object.assign({}, window.INSTANT_CONFIG, ${JSON.stringify(cfg)});`);
     return;
@@ -40,7 +27,7 @@ http.createServer(async (req, res) => {
       const chunks = [];
       for await (const c of req) chunks.push(c);
       const body = chunks.length ? Buffer.concat(chunks) : undefined;
-      const headers = { host: 'tsc-event.vercel.app', 'accept-encoding': 'identity' };
+      const headers = { 'accept-encoding': 'identity' };
       for(const k of ['accept','authorization','content-type','cookie','idempotency-key','x-requested-with']){
         if(req.headers[k]) headers[k] = req.headers[k];
       }
@@ -67,7 +54,7 @@ http.createServer(async (req, res) => {
   }
   const rel = pathname === '/' ? 'index.html' : pathname.replace(/^\/+/, '');
   const filePath = path.resolve(ROOT, rel);
-  if(!filePath.startsWith(ROOT) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()){
+  if(!filePath.startsWith(ROOT) || rel.split(/[\\/]/).some(part => part.startsWith('.')) || !fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()){
     res.writeHead(404, { 'Content-Type':'text/plain; charset=utf-8' });
     res.end('Not found');
     return;
@@ -75,4 +62,4 @@ http.createServer(async (req, res) => {
   const ext = path.extname(filePath).toLowerCase();
   res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
   fs.createReadStream(filePath).pipe(res);
-}).listen(PORT, () => console.log(`Dev proxy serving ${ROOT} + /api/v1 -> ${TARGET} on http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Dev proxy serving ${ROOT} + /api/v1 -> ${TARGET} on http://localhost:${PORT}`));

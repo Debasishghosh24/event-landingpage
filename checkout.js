@@ -80,9 +80,11 @@ function receiptPage(){
     ${photo(event)}<h3>${event.title}</h3>
     ${row('calendar','Time',event.date+' · '+event.time)}
     ${row('pin','Location',event.location)}
-    ${row('ticket',ticketCount(t.qty),money(t.paid)+' paid via '+methods[t.method]+' · Total '+money(t.total))}
-    <div class="receiptCode">${ticketBars(t.id)}<small>${t.id}</small><p class="fine">Demo ticket · Not valid for entry</p></div>
-    `,'receiptPage') + bottom(act('download','Download Ticket','primary accent')+act('home','Back to home','primary light'));
+    ${row('ticket',t._api ? escapeHTML(t._api.ticketName) : ticketCount(t.qty),t._api ? 'Booking total ('+t._api._raw.bookingQuantity+' seats) '+money(t.total) : money(t.paid)+' paid via '+methods[t.method]+' · Total '+money(t.total))}
+    <div data-pass-design></div>
+    <div class="receiptCode">${passQR(t,210)}<small>${escapeHTML(t.id)}</small></div>
+    ${state.purchaseIds ? data.tickets.map((p,i)=>state.purchaseIds.includes(p._api?.bookingId) && p!==t ? act('purchaseSeat','View '+escapeHTML(p.id),'textBtn','data-id="'+i+'"'):'').join('') : ''}
+    `,'receiptPage') + bottom((t._api && !t._api._raw.qr?'':act('download','Download Ticket','primary accent'))+act('home','Back to home','primary light'));
 }
 function complete(){
   // Receipt snapshots stay independent of later changes to the cart.
@@ -126,7 +128,7 @@ Object.assign(actions,{
     show('method','back');
     $('.method[aria-pressed="true"]').scrollIntoView({block:'nearest'});
   },
-  pay:complete,viewTicket:()=>show('receipt','root'),download:()=>downloadTicket(data.tickets[state.ticket])
+  purchaseSeat:i=>{state.ticket=i;show("receipt","none");},pay:complete,viewTicket:()=>show('receipt','root'),download:()=>downloadTicket(data.tickets[state.ticket])
 });
 booking.addEventListener('input', e=>{
   const el=e.target;
