@@ -68,6 +68,8 @@ async function displayAssignedPass(t,container){
 }
 function downloadTicket(ticket){
   if(ticket._api && !ticket._api._raw.qr)return;
+  const xml = value => String(value).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const event = listings[ticket.event];
   const fields = [
     ['Date and time',event.date+' · '+event.time],['Location',event.location],
@@ -80,12 +82,12 @@ function downloadTicket(ticket){
     <g font-family="Arial, sans-serif" fill="#151517">
     <text x="55" y="95" font-size="35" font-weight="bold" fill="#fa315d">hype</text>
     <text x="545" y="92" font-size="18" text-anchor="end">E-Receipt</text>
-    <text x="55" y="170" font-weight="bold" font-size="31">${event.title}</text>
+    <text x="55" y="170" font-weight="bold" font-size="31">${xml(event.title)}</text>
     ${fields.map(([label,value],i)=>`<g transform="translate(55,${238+i*50})" font-size="20">
-      <text fill="#656568">${label}</text><text x="490" text-anchor="end">${value}</text></g>`).join('')}
+      <text fill="#656568">${label}</text><text x="490" text-anchor="end">${xml(value)}</text></g>`).join('')}
     <path d="M55 538H545" stroke="#aaa" stroke-dasharray="5 6"/>
-    <g transform="translate(215,552)">${ticket._api ? `<image href="${ticket._api._raw.qr}" width="170" height="170"/>` : passQR(ticket,170)}</g>
-    <text x="300" y="744" font-size="18" text-anchor="middle" letter-spacing="4">${ticket.id}</text>
+    <g transform="translate(215,552)">${ticket._api ? `<image href="${xml(ticket._api._raw.qr)}" width="170" height="170"/>` : passQR(ticket,170)}</g>
+    <text x="300" y="744" font-size="18" text-anchor="middle" letter-spacing="4">${xml(ticket.id)}</text>
     <text x="300" y="768" fill="#bc2651" font-size="15" text-anchor="middle">${ticket._api?'ENTRY PASS':'DEMO TICKET'}</text></g></svg>`;
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
