@@ -25,22 +25,43 @@
   }
 
   // Sync listings from GET /events/get-upcoming-events
-  async function loadUpcomingEvents(){
+  // Keep ticket indexes and checkout selections stable while discovery changes.
+  let loading = null, refreshPending = false, lastSync = 0;
+  function canRefresh(){
+    if(global.InstantPayment?.isGatewayOpen?.()) return false;
+    return !booking.open || (sheet.hidden && ['home','zone','live'].includes(state.page));
+  }
+  function loadUpcomingEvents(){
+    if(loading) return loading;
+    loading = readUpcoming().finally(() => { loading = null; });
+    return loading;
+  }
+  async function readUpcoming(){
     const grid = $('#savedGrid');
     if(grid && !listings._loadedOnce){
       grid.innerHTML = Array.from({length:3}, () => '<div class="se-card" style="min-height:340px;opacity:.55;padding:20px"><div style="height:170px;background:#ececf1;border-radius:12px"></div><div style="height:22px;width:65%;background:#ececf1;border-radius:8px;margin-top:16px"></div><div style="height:16px;width:45%;background:#ececf1;border-radius:8px;margin-top:10px"></div></div>').join('');
     }
     try {
-      const res = await DiscoveryService.getUpcomingEvents({ page: 1, limit: 6 });
+      const res = await DiscoveryService.getUpcomingEvents({ page: 1, limit: 6, isPrivate: false });
+      if(listings._loadedOnce && !canRefresh()){ refreshPending = true; return; }
+      const ticketEvents = data.tickets.map(ticket => listings[ticket.event]);
+      lastSync = Date.now();
       const rawList = Array.isArray(res?.result) ? res.result : [];
       const adapted = rawList.map(adapters.adaptEvent).filter(Boolean);
       listings.length = 0;
       listings.push(...adapted);
+      data.tickets.forEach((ticket,index) => {
+        const previous = ticketEvents[index];
+        if(!previous) return;
+        const next = listings.findIndex(event => event.id === previous.id);
+        ticket.event = next < 0 ? listings.push(previous) - 1 : next;
+      });
       listings._loadedOnce = true;
       data.saved = loadSavedIds().map(id => listings.findIndex(e => e.id === id)).filter(i => i >= 0);
       if(typeof renderSavedSection === 'function') renderSavedSection();
       if(booking.open && ['home','zone','live'].includes(state.page)) show(state.page, 'none');
     } catch (err){
+      if(listings._loadedOnce) return;
       if(grid){
         grid.innerHTML = `<div class="se-empty"><p>${err.message || 'Could not load upcoming events.'}</p><button class="black" onclick="window.InstantIntegration.loadUpcomingEvents()">Retry</button></div>`;
       }
@@ -264,6 +285,61 @@
     await AuthService.refresh();
     if(bookingsPromise) await bookingsPromise;
   })();
+
+  // Wait for a public listing change without repeatedly downloading the catalog.
+  // Resync periodically for a missed notification or another backend instance.
+  let marker = 0, controller, delay = 1000, timer;
+  async function watch(){
+    if(document.hidden || controller || !canRefresh()) return;
+    const active = new AbortController();
+    controller = active;
+    const timeout = setTimeout(() => active.abort(), 27000);
+    let retry = 0;
+    try {
+      const res = await fetch(cfg.BASE_URL + '/events/listing-changes?since=' + marker, {
+        cache:'no-store', signal:active.signal, credentials:'omit'
+      });
+      if(!res.ok) throw new Error('Discovery unavailable');
+      const {version} = await res.json();
+      if(!Number.isSafeInteger(version)) throw new Error('Invalid listing marker');
+      if(version > marker){ marker = version; refreshPending = true; }
+      delay = 1000;
+    } catch {
+      retry = delay;
+      delay = Math.min(30000, delay * 2);
+    } finally {
+      clearTimeout(timeout);
+      controller = null;
+      if(!document.hidden && canRefresh()) timer = setTimeout(watch, retry);
+    }
+    // A failed long poll already has a backoff timer. Avoid a second retry loop.
+    if(!retry && !document.hidden && (refreshPending || Date.now() - lastSync > 60000)) syncIfSafe();
+  }
+  function syncIfSafe(){
+    if(!loading && !document.hidden && canRefresh()){
+      refreshPending = false;
+      void loadUpcomingEvents();
+    }
+  }
+  document.addEventListener('visibilitychange', () => {
+    clearTimeout(timer);
+    if(document.hidden){ controller?.abort(); return; }
+    if(Date.now() - lastSync > 5000 || refreshPending) syncIfSafe();
+    void watch();
+  });
+  // A change during checkout is applied once discovery is visible again.
+  let discoveryVisible = canRefresh();
+  new MutationObserver(() => {
+    const visible = canRefresh();
+    if(visible && !discoveryVisible && !document.hidden){
+      clearTimeout(timer);
+      if(Date.now() - lastSync > 60000) refreshPending = true;
+      void watch();
+    }
+    discoveryVisible = visible;
+    if(refreshPending && !loading) syncIfSafe();
+  }).observe(booking, {attributes:true, childList:true, subtree:true, attributeFilter:['open','hidden']});
+  void watch();
 
   global.InstantIntegration = { loadUpcomingEvents, loadUserBookings, openAuthDrawer, toast, waitForInit: () => initPromise };
 })(window);

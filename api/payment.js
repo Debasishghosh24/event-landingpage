@@ -19,7 +19,7 @@
       else sessionStorage.removeItem(key);
     } catch {}
   }
-  let activeCheckout = false, lastPending = null;
+  let activeCheckout = false, gatewayOpen = false, lastPending = null;
 
   const fmtInr = (paise) => '₹' + (Number(paise || 0) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -130,20 +130,29 @@
     pending.confirming = true;
     showProcessingModal(pending.ev,pending.qty,pending.label,true);
     try {
-      if(pending.items.length > 1){
-        await CheckoutService.confirmMultipleBookings({
-          ...pending.proof, updates: pending.bookingIds.map(bookingId => ({ bookingId }))
-        },pending.idempKey);
-      } else {
-        await CheckoutService.confirmBooking({ ...pending.proof, bookingId:pending.bookingId },pending.idempKey);
+      const confirm = () => pending.items.length > 1
+        ? CheckoutService.confirmMultipleBookings({
+            ...pending.proof, updates: pending.bookingIds.map(bookingId => ({ bookingId }))
+          },pending.idempKey)
+        : CheckoutService.confirmBooking({ ...pending.proof, bookingId:pending.bookingId },pending.idempKey);
+      try {
+        await confirm();
+      } catch (error) {
+        if(error.status !== 503) throw error;
+        // Retry only the existing confirmation, never the gateway or order creation.
+        await new Promise(resolve => setTimeout(resolve, 1500));
+        if(getSession().user?._id !== pending.userId) throw error;
+        await confirm();
       }
       saveAttempt(pending.storageKey,null);
       lastPending = null;
-      showSuccessModal(pending.ev,pending.label,pending.qty,pending.payment.amount,pending.bookingIds);
+
     } catch (err) {
       showPendingModal(pending);
       global.InstantIntegration.toast(err.message || 'Confirmation pending. Retry confirmation without paying again.');
+      return;
     } finally { pending.confirming = false; }
+    showSuccessModal(pending.ev,pending.label,pending.qty,pending.payment.amount,pending.bookingIds);
   }
 
   function openRazorpay(pending){
@@ -161,6 +170,7 @@
       prefill: { name: user.full_name || '', email: user.email || '', contact: user.phone || '' },
       theme: { color: '#FF3366' },
       handler: resp => {
+        gatewayOpen = false;
         if(resp.razorpay_order_id !== pending.payment.id || !resp.razorpay_payment_id || !resp.razorpay_signature){
           return showFailedModal(null,'Payment reference mismatch. Check your bookings before trying again.');
         }
@@ -172,20 +182,23 @@
         saveAttempt(pending.storageKey,{idempKey:pending.idempKey,proof:pending.proof});
         return confirmPaid(pending);
       },
-      modal: { ondismiss: () => { if(!pending.proof) showPendingModal(pending); } }
+      modal: { ondismiss: () => { gatewayOpen = false; if(!pending.proof) showPendingModal(pending); } }
     });
     rzp.on('payment.failed', (resp) => {
+      gatewayOpen = false;
+      if(pending.proof) return;
       showFailedModal(pending, resp?.error?.description || 'Payment was declined.');
     });
     closeSheet();
     if(typeof booking !== 'undefined' && booking?.open){
       booking.close();
     }
-    rzp.open();
+    gatewayOpen = true;
+    try { rzp.open(); } catch (error) { gatewayOpen = false; throw error; }
   }
 
   async function startCheckout(){
-    if(activeCheckout) return;
+    if(activeCheckout || gatewayOpen) return;
     const s = getSession();
     if(!s.authenticated){
       global.InstantAuth?.openAuthPage('login', { eventState: { eventIdx: state.event, tierQty: { ...state.tierQty } } });
@@ -256,5 +269,5 @@
     }
   }
 
-  global.InstantPayment = { startCheckout };
+  global.InstantPayment = { startCheckout, isGatewayOpen: () => gatewayOpen };
 })(window);
